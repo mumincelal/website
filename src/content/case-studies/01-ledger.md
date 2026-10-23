@@ -1,9 +1,7 @@
 ---
-title: Ledger
-year: "2026"
 role: Lead engineer
 client: Ledger Financial
-kicker: Fintech — Realtime dashboard
+tagline: Fintech — Realtime dashboard
 scope: Product design & build
 url: "#"
 shots:

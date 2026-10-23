@@ -11,10 +11,10 @@ import { fade, rise } from "@/helpers/motion.helper";
 import { cn } from "@/lib/utils";
 
 export function HomePage() {
-  const { eyebrow, headline, facts } = SITE.index;
+  const { eyebrow, headline, facts } = SITE.home;
   return (
     <Screen
-      aria-label="Index"
+      aria-label="Home"
       className={cn(
         "flex flex-col justify-center-safe gap-[clamp(12px,2.4vh,32px)]",
         GUTTER,

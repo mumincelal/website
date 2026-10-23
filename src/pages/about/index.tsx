@@ -18,7 +18,7 @@ export function AboutPage() {
       </motion.div>
       <motion.p
         {...rise(0.06)}
-        className="max-w-[20ch] text-section leading-none font-semibold tracking-display text-balance"
+        className="max-w-[20ch] text-page-title leading-none font-semibold tracking-display text-balance"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: build-time HTML from our own src/content Markdown
         dangerouslySetInnerHTML={{ __html: ABOUT.statementHtml }}
       />

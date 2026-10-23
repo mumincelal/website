@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
+import { Link } from "react-router";
 import {
-  BackButton,
+  BackLink,
   GUTTER,
   INDEX_ROW,
   IndexTitle,
@@ -9,14 +10,21 @@ import {
 } from "@/components/primitives";
 import { ARCHIVE, ARCHIVE_RANGE, pad } from "@/helpers/content.helper";
 import { fade } from "@/helpers/motion.helper";
+import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  onOpen: (work: number) => void;
-  onClose: () => void;
+  openTo: (caseStudy: number) => LinkTarget;
+  closeTo: LinkTarget;
 }
 
-export function AllWorksPage({ onOpen, onClose }: Props) {
+const ROW = cn(
+  INDEX_ROW,
+  "py-[clamp(4px,0.95vh,12px)]",
+  "grid-cols-[30px_clamp(44px,12vw,58px)_minmax(0,1fr)] sm:grid-cols-[clamp(26px,3.5vw,44px)_clamp(42px,5.5vw,68px)_minmax(0,1.5fr)_minmax(0,1fr)_clamp(58px,9vw,112px)]"
+);
+
+export function ArchivePage({ openTo, closeTo }: Props) {
   return (
     <Screen
       aria-label="All works"
@@ -34,24 +42,14 @@ export function AllWorksPage({ onOpen, onClose }: Props) {
             {ARCHIVE_RANGE} · {pad(ARCHIVE.length)} entries
           </span>
         </div>
-        <BackButton label="Work" onClick={onClose} />
+        <BackLink label="Work" to={closeTo} />
       </motion.div>
 
       <div className="flex flex-col md:min-h-0 md:overflow-hidden">
         {ARCHIVE.map((a, i) => {
-          const { work } = a;
-          const hasCase = work !== null;
-          return (
-            <button
-              type="button"
-              key={`${a.year}-${a.title}`}
-              onClick={work !== null ? () => onOpen(work) : undefined}
-              aria-disabled={hasCase ? undefined : true}
-              className={cn(
-                INDEX_ROW,
-                "py-[clamp(4px,0.95vh,12px)] aria-disabled:cursor-default",
-                "grid-cols-[30px_clamp(44px,12vw,58px)_minmax(0,1fr)] sm:grid-cols-[clamp(26px,3.5vw,44px)_clamp(42px,5.5vw,68px)_minmax(0,1.5fr)_minmax(0,1fr)_clamp(58px,9vw,112px)]"
-              )}>
+          const { caseStudy } = a;
+          const cells = (
+            <>
               <span className="font-mono text-label tracking-widest text-faint">
                 {pad(i + 1)}
               </span>
@@ -65,9 +63,20 @@ export function AllWorksPage({ onOpen, onClose }: Props) {
                 {a.kind}
               </span>
               <span className="hidden text-right font-mono text-tag tracking-label text-faint uppercase sm:block">
-                {hasCase ? "Case study ↗" : "—"}
+                {caseStudy !== null ? "Case study ↗" : "—"}
               </span>
-            </button>
+            </>
+          );
+          const key = `${a.year}-${a.title}`;
+          // Only a Project with a Case study leads anywhere; the others are plain rows.
+          return caseStudy !== null ? (
+            <Link key={key} {...openTo(caseStudy)} className={ROW}>
+              {cells}
+            </Link>
+          ) : (
+            <div key={key} className={cn(ROW, "cursor-default")}>
+              {cells}
+            </div>
           );
         })}
       </div>

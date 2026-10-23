@@ -1,17 +1,20 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { pad, SITE } from "@/helpers/content.helper";
-import { SECTIONS } from "@/helpers/nav.helper";
+import { PAGES } from "@/helpers/nav.helper";
+import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
   active: number;
-  onGo: (i: number) => void;
+  /** Where each nav item leads: the Page's main Location. */
+  pageLink: (i: number) => LinkTarget;
   theme: "dark" | "light";
   onToggleTheme: () => void;
 }
 
-export function Header({ active, onGo, theme, onToggleTheme }: Props) {
+export function Header({ active, pageLink, theme, onToggleTheme }: Props) {
   const navRef = useRef<HTMLElement>(null);
 
   // When the nav overflows (phones), keep the active item in view.
@@ -38,15 +41,14 @@ export function Header({ active, onGo, theme, onToggleTheme }: Props) {
 
       <nav
         ref={navRef}
-        aria-label="Sections"
+        aria-label="Pages"
         className="no-scrollbar relative flex min-w-0 flex-1 items-stretch justify-center-safe overflow-x-auto">
-        {SECTIONS.map((label, i) => {
+        {PAGES.map((label, i) => {
           const isActive = i === active;
           return (
-            <button
-              type="button"
+            <Link
               key={label}
-              onClick={() => onGo(i)}
+              {...pageLink(i)}
               aria-current={isActive ? "page" : undefined}
               aria-label={label}
               className="group flex shrink-0 items-center justify-center gap-1.25 px-1.25 whitespace-nowrap sm:gap-1.75 sm:px-[clamp(7px,1vw,16px)] md:min-w-0 md:shrink">
@@ -80,7 +82,7 @@ export function Header({ active, onGo, theme, onToggleTheme }: Props) {
                   </span>
                 </span>
               </span>
-            </button>
+            </Link>
           );
         })}
       </nav>

@@ -5,6 +5,8 @@
  * is the main paragraph (inline Markdown, so **bold**, _italic_ and [links](…) work).
  */
 
+import { type ArchiveRow, linkCaseStudies } from "@/helpers/archive.helper";
+
 interface RawDoc {
   data: unknown;
   /** Body rendered as inline HTML. */
@@ -43,11 +45,14 @@ const pages = import.meta.glob<RawDoc>("../content/*.md", {
   import: "default",
   eager: true
 });
-const workFiles = import.meta.glob<RawDoc>("../content/works/*.md", {
-  import: "default",
-  eager: true
-});
-const repoFiles = import.meta.glob<RawDoc>("../content/repos/*.md", {
+const caseStudyFiles = import.meta.glob<RawDoc>(
+  "../content/case-studies/*.md",
+  {
+    import: "default",
+    eager: true
+  }
+);
+const packageFiles = import.meta.glob<RawDoc>("../content/packages/*.md", {
   import: "default",
   eager: true
 });
@@ -58,7 +63,7 @@ export interface Site {
   name: string;
   role: string;
   email: string;
-  index: { eyebrow: string; headline: [string, string]; facts: string[][] };
+  home: { eyebrow: string; headline: [string, string]; facts: string[][] };
   marquee: string;
   contact: { eyebrow: string; links: { label: string; href: string }[] };
   /** Search, social and AI-engine settings (also read at build time by the SEO plugin in vite.config.ts). */
@@ -72,19 +77,20 @@ export interface About {
   statementHtml: string;
 }
 
-export interface PathEntry {
+export interface Role {
   when: string;
   title: string;
   text: string;
 }
 
-export interface Work {
+/** A Project's write-up. Title and year come from its Archive row. */
+export interface CaseStudy {
   slug: string;
   title: string;
   year: string;
+  tagline: string;
   role: string;
   client: string;
-  kicker: string;
   scope: string;
   url: string;
   shots: string[];
@@ -97,11 +103,11 @@ export interface ArchiveEntry {
   year: string;
   title: string;
   kind: string;
-  /** Index into WORKS when the entry has a case study. */
-  work: number | null;
+  /** Index into CASE_STUDIES when the Project has a case study. */
+  caseStudy: number | null;
 }
 
-export interface Repo {
+export interface Package {
   slug: string;
   name: string;
   stars: string;
@@ -124,16 +130,31 @@ export const SITE: Site = { ...siteDoc.data, introHtml: siteDoc.html };
 const aboutDoc = parseDoc<Omit<About, "statementHtml">>(single(pages, "about"));
 export const ABOUT: About = { ...aboutDoc.data, statementHtml: aboutDoc.html };
 
-const pathDoc = parseDoc<{ label: string; entries: PathEntry[] }>(
-  single(pages, "path")
-);
-export const PATH = pathDoc.data;
+const experienceDoc = parseDoc<{ roles: Role[] }>(single(pages, "experience"));
+export const EXPERIENCE: Role[] = experienceDoc.data.roles;
 
-export const WORKS: Work[] = collection(workFiles).map(({ slug, raw }) => {
-  const d = parseDoc<Omit<Work, "slug" | "summaryHtml" | "summaryText">>(raw);
+const archiveDoc = parseDoc<{ range: string; entries: ArchiveRow[] }>(
+  single(pages, "archive")
+);
+export const ARCHIVE_RANGE = archiveDoc.data.range;
+
+const caseStudyDocs = collection(caseStudyFiles);
+// The build fails first on a mismatch (loadContent in vite.config.ts runs the same check).
+const rowFor = linkCaseStudies(
+  archiveDoc.data.entries,
+  caseStudyDocs.map((s) => s.slug)
+);
+
+export const CASE_STUDIES: CaseStudy[] = caseStudyDocs.map(({ slug, raw }) => {
+  const d =
+    parseDoc<
+      Omit<CaseStudy, "slug" | "title" | "year" | "summaryHtml" | "summaryText">
+    >(raw);
+  const row = rowFor(slug);
   return {
     ...d.data,
-    year: String(d.data.year),
+    title: row.title,
+    year: String(row.year),
     url: d.data.url ?? "#",
     slug,
     summaryHtml: d.html,
@@ -141,31 +162,29 @@ export const WORKS: Work[] = collection(workFiles).map(({ slug, raw }) => {
   };
 });
 
-const archiveDoc = parseDoc<{
-  range: string;
-  entries: (Omit<ArchiveEntry, "work"> & { case?: string })[];
-}>(single(pages, "archive"));
-export const ARCHIVE_RANGE = archiveDoc.data.range;
 export const ARCHIVE: ArchiveEntry[] = archiveDoc.data.entries.map(
   ({ case: c, ...e }) => {
-    const i = c ? WORKS.findIndex((w) => w.slug === c) : -1;
-    return { ...e, year: String(e.year), work: i >= 0 ? i : null };
+    const i = c ? CASE_STUDIES.findIndex((s) => s.slug === c) : -1;
+    return { ...e, year: String(e.year), caseStudy: i >= 0 ? i : null };
   }
 );
 
-export const REPOS: Repo[] = collection(repoFiles).map(({ slug, raw }) => {
-  const d = parseDoc<Omit<Repo, "slug" | "summaryHtml" | "summaryText">>(raw);
-  return {
-    ...d.data,
-    stars: String(d.data.stars),
-    forks: String(d.data.forks),
-    since: String(d.data.since),
-    url: d.data.url ?? "#",
-    slug,
-    summaryHtml: d.html,
-    summaryText: d.text
-  };
-});
+export const PACKAGES: Package[] = collection(packageFiles).map(
+  ({ slug, raw }) => {
+    const d =
+      parseDoc<Omit<Package, "slug" | "summaryHtml" | "summaryText">>(raw);
+    return {
+      ...d.data,
+      stars: String(d.data.stars),
+      forks: String(d.data.forks),
+      since: String(d.data.since),
+      url: d.data.url ?? "#",
+      slug,
+      summaryHtml: d.html,
+      summaryText: d.text
+    };
+  }
+);
 
 /** "01", "02", … */
 export const pad = (n: number) => String(n).padStart(2, "0");

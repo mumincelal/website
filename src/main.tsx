@@ -1,8 +1,8 @@
 import { MotionConfig } from "motion/react";
-import { NuqsAdapter } from "nuqs/adapters/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "@/app";
+import { RouterProvider } from "react-router/dom";
+import { router } from "@/router";
 import "@/styles/globals.css";
 
 const root = document.getElementById("root");
@@ -13,11 +13,9 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <NuqsAdapter>
-      {/* Honour the OS "reduce motion" setting: transforms are skipped, fades remain. */}
-      <MotionConfig reducedMotion="user">
-        <App />
-      </MotionConfig>
-    </NuqsAdapter>
+    {/* Honour the OS "reduce motion" setting: transforms are skipped, fades remain. */}
+    <MotionConfig reducedMotion="user">
+      <RouterProvider router={router} />
+    </MotionConfig>
   </StrictMode>
 );

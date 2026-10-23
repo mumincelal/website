@@ -1,24 +1,26 @@
 import { motion } from "motion/react";
+import { Link } from "react-router";
 import {
-  BackButton,
+  BackLink,
   GUTTER,
   INDEX_ROW,
   IndexTitle,
   Screen
 } from "@/components/primitives";
-import { pad, REPOS } from "@/helpers/content.helper";
+import { PACKAGES, pad } from "@/helpers/content.helper";
 import { fade } from "@/helpers/motion.helper";
+import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  onOpen: (i: number) => void;
-  onClose: () => void;
+  openTo: (i: number) => LinkTarget;
+  closeTo: LinkTarget;
 }
 
-export function AllReposPage({ onOpen, onClose }: Props) {
+export function PackageIndexPage({ openTo, closeTo }: Props) {
   return (
     <Screen
-      aria-label="All repos"
+      aria-label="All packages"
       className={cn(
         "grid grid-cols-1 content-start gap-index pt-screen-y pb-screen-end md:grid-rows-[auto_1fr] md:content-normal",
         GUTTER
@@ -27,25 +29,24 @@ export function AllReposPage({ onOpen, onClose }: Props) {
         {...fade()}
         className="flex items-center justify-between gap-6">
         <div className="flex flex-wrap items-baseline gap-x-4.5 gap-y-1.5">
-          <IndexTitle>All repos</IndexTitle>
+          <IndexTitle>All packages</IndexTitle>
           <span className="mono-label hidden sm:inline">
-            {pad(REPOS.length)} public · MIT unless noted
+            {pad(PACKAGES.length)} public · MIT unless noted
           </span>
         </div>
-        <BackButton label="Open source" onClick={onClose} />
+        <BackLink label="Open source" to={closeTo} />
       </motion.div>
 
       {/* Past ten entries the index splits into two columns. */}
       <div
         className={cn(
           "grid grid-cols-1 content-start gap-x-[clamp(20px,3vw,48px)] md:min-h-0 md:overflow-y-auto",
-          REPOS.length > 10 && "sm:grid-cols-2"
+          PACKAGES.length > 10 && "sm:grid-cols-2"
         )}>
-        {REPOS.map((r, i) => (
-          <button
-            type="button"
+        {PACKAGES.map((r, i) => (
+          <Link
             key={r.slug}
-            onClick={() => onOpen(i)}
+            {...openTo(i)}
             className={cn(
               INDEX_ROW,
               "py-[clamp(3px,0.8vh,11px)]",
@@ -66,7 +67,7 @@ export function AllReposPage({ onOpen, onClose }: Props) {
             <span className="hidden text-right font-mono text-tag tracking-label whitespace-nowrap text-faint uppercase sm:block">
               {r.license}
             </span>
-          </button>
+          </Link>
         ))}
       </div>
     </Screen>

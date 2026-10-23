@@ -37,7 +37,7 @@
   --faint: #9b9c99; /* faintest labels, hairline numerals */
   --stripe: rgba(15, 15, 15, 0.1); /* placeholder sketch fills */
 
-  /* Motion travel distances, read by the presets in utils/motion.ts; shorter on small screens below. */
+  /* Motion travel distances, read by the presets in helpers/motion.helper.ts; shorter on small screens below. */
   --travel-y: 26px;
   --travel-x: 40px;
   --travel-x-back: -40px;
@@ -118,8 +118,8 @@
   /* One easing curve for the whole site. */
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Type sizes below text-xs, plus the shared section-title size. No paired line-height:
-     set leading separately. Register new names in src/utils/cn.ts too. */
+  /* Type sizes below text-xs, plus the shared page-title size. No paired line-height:
+     set leading separately. Register new names in src/lib/utils.ts too. */
   --text-micro: 9px;
   --text-tag: 9.5px;
   --text-label: 10px;
@@ -129,7 +129,7 @@
   --text-body-sm: 13px;
   --text-emphasis: 15px;
   --text-counter: 22px;
-  --text-section: clamp(24px, 3.4vw, 56px);
+  --text-page-title: clamp(24px, 3.4vw, 56px);
 
   /* Letter spacing. Tailwind's tracking-tighter (-0.05em) and tracking-widest (0.1em) cover two more. */
   --tracking-display: -0.04em;

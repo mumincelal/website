@@ -1,12 +1,16 @@
 import { motion } from "motion/react";
-import { GUTTER, PAD_Y, Screen, SectionTitle } from "@/components/primitives";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router";
+import { GUTTER, PAD_Y, PageTitle, Screen } from "@/components/primitives";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { pad, REPOS } from "@/helpers/content.helper";
+import { PACKAGES, pad } from "@/helpers/content.helper";
 import { rise } from "@/helpers/motion.helper";
+import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
-/** Cards show the first six; the rest live in the "All repos" index. */
+const MotionLink = motion.create(Link);
+
+/** Cards show the first six; the rest live in the package index. */
 const CARD_LIMIT = 6;
 
 /** First sentence, cut to ~68 characters so the stars · licence footer always stays visible. */
@@ -18,12 +22,12 @@ function teaser(summary: string): string {
 }
 
 interface Props {
-  onOpen: (i: number) => void;
-  onOpenAll: () => void;
+  openTo: (i: number) => LinkTarget;
+  allTo: LinkTarget;
 }
 
-export function OpenSourcePage({ onOpen, onOpenAll }: Props) {
-  const count = pad(REPOS.length);
+export function OpenSourcePage({ openTo, allTo }: Props) {
+  const count = pad(PACKAGES.length);
   return (
     <Screen
       aria-label="Open source"
@@ -33,32 +37,28 @@ export function OpenSourcePage({ onOpen, onOpenAll }: Props) {
         PAD_Y
       )}>
       <motion.div {...rise()} className="flex items-end justify-between gap-6">
-        <SectionTitle>Open source</SectionTitle>
+        <PageTitle>Open source</PageTitle>
         <div className="flex items-baseline gap-cluster font-mono text-eyebrow tracking-label-wide uppercase">
           <span className="hidden text-muted-foreground sm:inline">
-            {count} public repos
+            {count} public packages
           </span>
-          <Button
-            variant="ghost"
-            size="none"
-            className="text-eyebrow tracking-label"
-            onClick={onOpenAll}>
-            All repos ({count}) →
-          </Button>
+          <Link
+            {...allTo}
+            className={buttonVariants({
+              variant: "ghost",
+              size: "none",
+              className: "text-eyebrow tracking-label"
+            })}>
+            All packages ({count}) →
+          </Link>
         </div>
       </motion.div>
 
       <div className="grid auto-rows-[minmax(220px,auto)] grid-cols-[repeat(auto-fit,minmax(clamp(200px,20vw,270px),1fr))] gap-[clamp(10px,1.4vw,20px)] md:min-h-0 md:overflow-hidden md:auto-rows-[minmax(0,1fr)]">
-        {REPOS.slice(0, CARD_LIMIT).map((r, i) => (
+        {PACKAGES.slice(0, CARD_LIMIT).map((r, i) => (
           <Card
             key={r.slug}
-            render={
-              <motion.button
-                {...rise(0.05 * i)}
-                type="button"
-                onClick={() => onOpen(i)}
-              />
-            }
+            render={<MotionLink {...rise(0.05 * i)} {...openTo(i)} />}
             className="relative min-h-0 justify-between gap-[clamp(10px,1.8vh,26px)] overflow-hidden p-[clamp(12px,1.6vw,24px)] text-left transition-colors duration-300 hover:border-primary hover:bg-accent">
             <span
               aria-hidden="true"
@@ -66,7 +66,7 @@ export function OpenSourcePage({ onOpen, onOpenAll }: Props) {
               {pad(i + 1)}
             </span>
             <span className="mono-label relative flex items-center justify-between gap-3">
-              <span>{pad(i + 1)} — Repository</span>
+              <span>{pad(i + 1)} — Package</span>
               <span className="sr-only">GitHub</span>
               <span
                 aria-hidden="true"

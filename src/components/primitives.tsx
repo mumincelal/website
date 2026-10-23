@@ -1,8 +1,10 @@
 import { motion } from "motion/react";
 import type * as React from "react";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router";
+import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { fade, maskUp, wipe } from "@/helpers/motion.helper";
+import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 /**
@@ -61,9 +63,9 @@ export function MaskLine({
   );
 }
 
-export function SectionTitle({ children }: { children: React.ReactNode }) {
+export function PageTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-section leading-display font-extrabold tracking-display">
+    <h2 className="text-page-title leading-display font-extrabold tracking-display">
       <MaskLine>{children}</MaskLine>
     </h2>
   );
@@ -78,22 +80,18 @@ export function IndexTitle({ children }: { children: React.ReactNode }) {
 }
 
 /** "← Work" */
-export function BackButton({
-  label,
-  onClick
-}: {
-  label: string;
-  onClick: () => void;
-}) {
+export function BackLink({ label, to }: { label: string; to: LinkTarget }) {
   return (
-    <Button
-      variant="ghost"
-      size="none"
-      onClick={onClick}
-      className="gap-2.25 text-eyebrow tracking-label-wide uppercase">
+    <Link
+      {...to}
+      className={buttonVariants({
+        variant: "ghost",
+        size: "none",
+        className: "gap-2.25 text-eyebrow tracking-label-wide uppercase"
+      })}>
       <span aria-hidden="true">←</span>
       <span>{label}</span>
-    </Button>
+    </Link>
   );
 }
 
@@ -103,26 +101,28 @@ export function BackButton({
  */
 export function DetailBar({
   back,
-  onBack,
+  backTo,
   href,
   linkLabel,
   shortLabel,
   position,
-  onStep
+  stepTo
 }: {
   back: string;
-  onBack: () => void;
+  backTo: LinkTarget;
   href: string;
   linkLabel: string;
   shortLabel: string;
   position: string;
-  onStep: (d: number) => void;
+  /** Where Prev (-1) and Next (1) lead. */
+  stepTo: (d: 1 | -1) => LinkTarget;
 }) {
+  const step = buttonVariants({ variant: "outline" });
   return (
     <motion.div
       {...fade()}
       className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 sm:flex-nowrap">
-      <BackButton label={back} onClick={onBack} />
+      <BackLink label={back} to={backTo} />
       <div className="flex w-full items-center justify-between gap-3.5 font-mono text-eyebrow tracking-label whitespace-nowrap text-faint uppercase sm:w-auto">
         <a
           href={href}
@@ -134,18 +134,18 @@ export function DetailBar({
         </a>
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <span>{position}</span>
-          <Button variant="outline" onClick={() => onStep(-1)}>
+          <Link {...stepTo(-1)} className={step}>
             Prev
-          </Button>
-          <Button variant="outline" onClick={() => onStep(1)}>
+          </Link>
+          <Link {...stepTo(1)} className={step}>
             Next
-          </Button>
+          </Link>
         </div>
       </div>
     </motion.div>
   );
 }
 
-/** Display-type index row (All works, All repos): indents and fills on hover. */
+/** Display-type index row (All works, All packages): indents and fills on hover. */
 export const INDEX_ROW =
   "relative grid items-center gap-row border-t px-row-x text-left [transition:background-color_0.3s_ease,padding_0.5s_var(--ease-expo)] hover:bg-accent hover:pl-row-indent";

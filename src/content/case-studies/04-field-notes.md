@@ -1,9 +1,7 @@
 ---
-title: Field Notes
-year: "2024"
 role: Solo build
 client: Independent
-kicker: Mobile — Offline first
+tagline: Mobile — Offline first
 scope: Design, build, release
 url: "#"
 shots:

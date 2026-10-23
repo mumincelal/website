@@ -1,9 +1,7 @@
 ---
-title: Cadence
-year: "2025"
 role: Backend engineer
 client: Cadence Health
-kicker: Scheduling engine
+tagline: Scheduling engine
 scope: Architecture & delivery
 url: "#"
 shots:

@@ -1,16 +1,17 @@
 import { motion } from "motion/react";
 import { DetailBar, GUTTER, Screen } from "@/components/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { pad, WORKS } from "@/helpers/content.helper";
+import { CASE_STUDIES, pad } from "@/helpers/content.helper";
 import { fade, rise } from "@/helpers/motion.helper";
+import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
   index: number;
   shot: number;
   onShot: (i: number) => void;
-  onStep: (d: number) => void;
-  onClose: () => void;
+  stepTo: (d: 1 | -1) => LinkTarget;
+  closeTo: LinkTarget;
 }
 
 const CHART = [38, 54, 44, 70, 50, 62, 86, 58, 74, 48, 92, 64, 52, 78, 46, 68];
@@ -80,14 +81,8 @@ function Sketch({ kind }: { kind: number }) {
   );
 }
 
-export function WorkDetailPage({
-  index,
-  shot,
-  onShot,
-  onStep,
-  onClose
-}: Props) {
-  const w = WORKS[index];
+export function CaseStudyPage({ index, shot, onShot, stepTo, closeTo }: Props) {
+  const w = CASE_STUDIES[index];
   const num = pad(index + 1);
   const meta: [string, string][] = [
     ["Year", w.year],
@@ -105,15 +100,15 @@ export function WorkDetailPage({
       )}>
       <DetailBar
         back="Work"
-        onBack={onClose}
+        backTo={closeTo}
         href={w.url}
         linkLabel="Visit live site"
         shortLabel="Live site"
-        position={`${num} / ${pad(WORKS.length)}`}
-        onStep={onStep}
+        position={`${num} / ${pad(CASE_STUDIES.length)}`}
+        stepTo={stepTo}
       />
 
-      {/* Hero: screenshot tabs above, kicker + title + ghost numeral below */}
+      {/* Hero: screenshot tabs above, tagline + title + ghost numeral below */}
       <Tabs
         value={String(shot)}
         onValueChange={(v) => onShot(Number(v))}
@@ -150,7 +145,7 @@ export function WorkDetailPage({
         </div>
         <div className="flex min-h-0 items-end justify-between gap-[clamp(16px,3vw,44px)] border-t px-[clamp(14px,2.2vw,30px)] py-[clamp(8px,1.5vh,20px)]">
           <div className="flex min-w-0 flex-col gap-[clamp(3px,0.6vh,9px)]">
-            <span className="mono-eyebrow">{w.kicker}</span>
+            <span className="mono-eyebrow">{w.tagline}</span>
             <h2 className="text-[min(7.2vw,clamp(26px,7.2vh,118px))] leading-[0.82] font-extrabold tracking-tighter text-balance">
               {w.title}
             </h2>

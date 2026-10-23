@@ -1,18 +1,19 @@
 import { motion } from "motion/react";
 import { DetailBar, GUTTER, PAD_Y, Screen } from "@/components/primitives";
 import { Card } from "@/components/ui/card";
-import { pad, REPOS } from "@/helpers/content.helper";
+import { PACKAGES, pad } from "@/helpers/content.helper";
 import { fade, rise } from "@/helpers/motion.helper";
+import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
   index: number;
-  onStep: (d: number) => void;
-  onClose: () => void;
+  stepTo: (d: 1 | -1) => LinkTarget;
+  closeTo: LinkTarget;
 }
 
-export function RepoDetailPage({ index, onStep, onClose }: Props) {
-  const r = REPOS[index];
+export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
+  const r = PACKAGES[index];
   const stats: [string, string][] = [
     ["Stars", r.stars],
     ["Forks", r.forks],
@@ -21,7 +22,7 @@ export function RepoDetailPage({ index, onStep, onClose }: Props) {
 
   return (
     <Screen
-      aria-label={`${r.name} repository`}
+      aria-label={`${r.name} package`}
       className={cn(
         "grid grid-cols-1 content-start gap-[clamp(10px,1.9vh,24px)] md:grid-rows-[auto_auto_1fr] md:content-normal",
         GUTTER,
@@ -29,12 +30,12 @@ export function RepoDetailPage({ index, onStep, onClose }: Props) {
       )}>
       <DetailBar
         back="Open source"
-        onBack={onClose}
+        backTo={closeTo}
         href={r.url}
         linkLabel="View on GitHub"
         shortLabel="GitHub"
-        position={`${pad(index + 1)} / ${pad(REPOS.length)}`}
-        onStep={onStep}
+        position={`${pad(index + 1)} / ${pad(PACKAGES.length)}`}
+        stepTo={stepTo}
       />
 
       <motion.div

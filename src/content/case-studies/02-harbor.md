@@ -1,9 +1,7 @@
 ---
-title: Harbor
-year: "2025"
 role: Design systems lead
 client: Internal platform
-kicker: Design system
+tagline: Design system
 scope: System & tooling
 url: "#"
 shots:
