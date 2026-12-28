@@ -1,29 +1,18 @@
-export const SECTIONS = [
-  "Index",
+export const PAGES = [
+  "Home",
   "Work",
   "About",
-  "Path",
+  "Experience",
   "Open source",
   "Contact"
 ] as const;
 
-/** URL values for `?section=`, in the same order as SECTIONS. */
-export const SECTION_SLUGS = [
-  "index",
+/** First path segment of each Page (`/about`; Home is `/`), in the same order as PAGES. */
+export const PAGE_SLUGS = [
+  "home",
   "work",
   "about",
-  "path",
+  "experience",
   "open-source",
   "contact"
 ] as const;
-
-export const S = {
-  index: 0,
-  work: 1,
-  about: 2,
-  path: 3,
-  open: 4,
-  contact: 5
-} as const;
-
-export const wrap = (i: number, n: number) => (i + n) % n;

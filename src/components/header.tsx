@@ -1,17 +1,17 @@
 import { useEffect, useRef } from "react";
+import { MoveLink } from "@/components/primitives";
 import { Button } from "@/components/ui/button";
 import { pad, SITE } from "@/helpers/content.helper";
-import { SECTIONS } from "@/helpers/nav.helper";
+import { PAGES } from "@/helpers/nav.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
   active: number;
-  onGo: (i: number) => void;
   theme: "dark" | "light";
   onToggleTheme: () => void;
 }
 
-export function Header({ active, onGo, theme, onToggleTheme }: Props) {
+export function Header({ active, theme, onToggleTheme }: Props) {
   const navRef = useRef<HTMLElement>(null);
 
   // When the nav overflows (phones), keep the active item in view.
@@ -27,26 +27,35 @@ export function Header({ active, onGo, theme, onToggleTheme }: Props) {
 
   return (
     <header className="relative z-2 flex items-stretch justify-between gap-2.5 px-4 sm:gap-[clamp(10px,1.6vw,26px)] sm:px-5.5">
-      <div className="flex shrink-0 flex-col justify-center gap-0.5">
-        <span className="text-emphasis leading-compact font-extrabold tracking-subtle">
-          {SITE.name}
-        </span>
-        <span className="hidden font-mono text-micro leading-compact tracking-label text-muted-foreground uppercase sm:block">
-          {SITE.role}
-        </span>
+      <div className="flex shrink-0 items-center gap-2.5">
+        {/* Decorative: the name beside it already says who this is. */}
+        <img
+          src="/portrait.webp"
+          alt=""
+          width={36}
+          height={36}
+          className="size-8 sm:size-9"
+        />
+        <div className="flex flex-col justify-center gap-0.5">
+          <span className="text-emphasis leading-compact font-extrabold tracking-subtle">
+            {SITE.name}
+          </span>
+          <span className="hidden font-mono text-micro leading-compact tracking-label text-muted-foreground uppercase sm:block">
+            {SITE.role}
+          </span>
+        </div>
       </div>
 
       <nav
         ref={navRef}
-        aria-label="Sections"
-        className="no-scrollbar relative flex min-w-0 flex-1 items-stretch justify-center-safe overflow-x-auto">
-        {SECTIONS.map((label, i) => {
+        aria-label="Pages"
+        className="no-scrollbar relative flex min-w-0 flex-1 items-stretch justify-center-safe overflow-x-auto max-md:mask-[linear-gradient(90deg,transparent,#000_14px,#000_calc(100%-14px),transparent)]">
+        {PAGES.map((label, i) => {
           const isActive = i === active;
           return (
-            <button
-              type="button"
+            <MoveLink
               key={label}
-              onClick={() => onGo(i)}
+              intent={{ type: "jump", page: i }}
               aria-current={isActive ? "page" : undefined}
               aria-label={label}
               className="group flex shrink-0 items-center justify-center gap-1.25 px-1.25 whitespace-nowrap sm:gap-1.75 sm:px-[clamp(7px,1vw,16px)] md:min-w-0 md:shrink">
@@ -67,20 +76,20 @@ export function Header({ active, onGo, theme, onToggleTheme }: Props) {
                   <span
                     className={cn(
                       "h-roll leading-roll",
-                      isActive ? "text-primary" : "text-muted-foreground"
+                      isActive ? "text-primary-ink" : "text-muted-foreground"
                     )}>
                     {label}
                   </span>
                   <span
                     className={cn(
                       "h-roll leading-roll",
-                      isActive ? "text-primary" : "text-foreground"
+                      isActive ? "text-primary-ink" : "text-foreground"
                     )}>
                     {label}
                   </span>
                 </span>
               </span>
-            </button>
+            </MoveLink>
           );
         })}
       </nav>

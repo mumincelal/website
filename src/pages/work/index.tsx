@@ -1,21 +1,25 @@
 import { motion, type PanInfo, useDragControls } from "motion/react";
-import { GUTTER, Screen, SectionTitle } from "@/components/primitives";
-import { Button } from "@/components/ui/button";
-import { ARCHIVE, pad, WORKS, type Work } from "@/helpers/content.helper";
+import { GUTTER, MoveLink, PageTitle, Screen } from "@/components/primitives";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  ARCHIVE,
+  CASE_STUDIES,
+  type CaseStudy,
+  pad
+} from "@/helpers/content.helper";
 import { EASE, rise, slideIn } from "@/helpers/motion.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
   index: number;
   dir: 1 | -1;
+  /** Arrows, dots and swipes move the slide in place, so they stay buttons. */
   onStep: (d: 1 | -1) => void;
   onGo: (i: number) => void;
-  onOpen: (i: number) => void;
-  onOpenAll: () => void;
 }
 
 /** Deterministic placeholder bars derived from the title, so each project draws its own chart. */
-function barsFor(w: Work) {
+function barsFor(w: CaseStudy) {
   const t = w.title;
   return Array.from(
     { length: 12 },
@@ -29,15 +33,8 @@ const SWIPE_VELOCITY = 500;
 /** How far the screen follows the finger: 0.32 of the drag distance. */
 const SWIPE_DAMPING = 0.32;
 
-export function WorkPage({
-  index,
-  dir,
-  onStep,
-  onGo,
-  onOpen,
-  onOpenAll
-}: Props) {
-  const w = WORKS[index];
+export function WorkPage({ index, dir, onStep, onGo }: Props) {
+  const w = CASE_STUDIES[index];
   const drag = useDragControls();
 
   // Content enters from the side it came from; keyed by index so it replays per slide.
@@ -65,10 +62,10 @@ export function WorkPage({
           "flex items-center justify-between gap-5 pt-[clamp(14px,2.4vh,32px)] pb-[clamp(12px,1.8vh,24px)]",
           GUTTER
         )}>
-        <SectionTitle>Work</SectionTitle>
+        <PageTitle>Work</PageTitle>
         <div className="flex items-center gap-[clamp(12px,1.5vw,22px)] font-mono text-label tracking-label uppercase">
-          <span className="text-faint">
-            {pad(index + 1)} / {pad(WORKS.length)}
+          <span className="text-muted-foreground">
+            {pad(index + 1)} / {pad(CASE_STUDIES.length)}
           </span>
           <div className="hidden items-center gap-1.5 md:flex">
             <Button
@@ -88,16 +85,18 @@ export function WorkPage({
               →
             </Button>
           </div>
-          <Button
-            variant="ghost"
-            size="none"
-            className="text-label tracking-label"
-            onClick={onOpenAll}>
+          <MoveLink
+            intent={{ type: "openArchive" }}
+            className={buttonVariants({
+              variant: "ghost",
+              size: "none",
+              className: "text-label tracking-label"
+            })}>
             <span className="hidden md:inline">
               All works ({pad(ARCHIVE.length)}) →
             </span>
             <span className="md:hidden">All ({pad(ARCHIVE.length)}) →</span>
-          </Button>
+          </MoveLink>
         </div>
       </motion.div>
 
@@ -111,7 +110,7 @@ export function WorkPage({
             {pad(index + 1)}
           </motion.div>
           <div className="flex items-center gap-[clamp(6px,0.8vw,9px)] pointer-coarse:gap-0">
-            {WORKS.map((x, i) => (
+            {CASE_STUDIES.map((x, i) => (
               <button
                 type="button"
                 key={x.slug}
@@ -180,7 +179,7 @@ export function WorkPage({
           </motion.div>
         </div>
 
-        {/* Text: name, kicker, summary, call to action */}
+        {/* Text: name, tagline, summary, call to action */}
         <div className="flex md:min-h-0 flex-col justify-between gap-[clamp(18px,3.2vh,44px)] px-panel-x pt-[clamp(16px,4vw,24px)] pb-[clamp(22px,6vw,32px)] md:px-panel-x-md md:py-panel-y-md">
           <motion.div
             key={`t${index}`}
@@ -189,25 +188,27 @@ export function WorkPage({
             <h3 className="text-[clamp(28px,2.9vw,46px)] leading-display font-extrabold tracking-display text-balance">
               {w.title}
             </h3>
-            <span className="font-mono text-label tracking-label-wide text-primary uppercase">
-              {w.kicker}
+            <span className="font-mono text-label tracking-label-wide text-primary-ink uppercase">
+              {w.tagline}
             </span>
           </motion.div>
           <motion.p
             key={`p${index}`}
             {...enter}
-            className="font-mono text-[clamp(10.5px,0.75vw,11.5px)] leading-[1.95] tracking-[0.06em] text-pretty text-fg2 uppercase"
+            className="text-[clamp(13px,0.95vw,15px)] leading-copy text-pretty text-fg2"
             // biome-ignore lint/security/noDangerouslySetInnerHtml: build-time HTML from our own src/content Markdown
             dangerouslySetInnerHTML={{ __html: w.summaryHtml }}
           />
-          <Button
-            variant="line"
-            size="lg"
-            className="self-stretch md:min-h-0 md:self-start"
-            onClick={() => onOpen(index)}>
+          <MoveLink
+            intent={{ type: "openCaseStudy", caseStudy: index }}
+            className={buttonVariants({
+              variant: "line",
+              size: "lg",
+              className: "self-stretch md:min-h-0 md:self-start"
+            })}>
             View project
-          </Button>
-          <span className="text-center font-mono text-micro tracking-[0.18em] text-faint uppercase md:hidden">
+          </MoveLink>
+          <span className="text-center font-mono text-micro tracking-[0.18em] text-muted-foreground uppercase md:hidden">
             Swipe to move between projects
           </span>
         </div>

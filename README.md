@@ -7,40 +7,54 @@ It implements a Claude Design prototype. The original handoff bundle (prototype 
 ```bash
 npm install
 npm run dev       # http://localhost:5173
-npm run build     # type-check + production build → dist/
+npm run build     # type-check + production build → build/
 npm run preview   # serve the build
+npm run test      # Vitest: the Location and head modules
 ```
 
 ## Navigation
 
-Six screens, one at a time: Index, Work, About, Path, Open source, Contact.
+Six pages, one at a time: Home, Work, About, Experience, Open source, Contact. The domain vocabulary (Project, Case study, Archive, Package, Role…) is defined in [`GLOSSARY.md`](GLOSSARY.md).
 
 | Input | Action |
 | --- | --- |
-| Header nav, `1`–`6` | Jump to a section |
-| `↑` `↓` | Previous / next section |
-| `←` `→` | Move the Work carousel, or step through a case study or repo; on other screens, change section |
-| `Esc` | Leave a case study, repo, or index view |
+| Header nav, `1`–`6` | Jump to a page |
+| `↑` `↓` | Previous / next page, always |
+| `←` `→` | Move the Work carousel, or step through a case study or package; on other pages, change page |
+| `Esc` | Leave a case study, package, or index (a case study closes onto its own carousel slide) |
 | `T` | Toggle dark / light |
 | Swipe (touch) | Move the Work carousel |
 
 ### URLs
 
-Every screen has its own address, kept in the query string with [nuqs](https://nuqs.dev) (`src/utils/query.ts`). Links can be shared or bookmarked, and the browser's Back and Forward buttons move between screens.
+Every Location (the Page plus whatever is open inside it) has its own path. `src/helpers/location.helper.ts` is the one place that reads and writes it and decides where each key, click and swipe leads. [react-router](https://reactrouter.com) only keeps the URL and history in sync with the browser. It has one catch-all route (`src/main.tsx`) and a hook in `src/helpers/navigation.helper.ts`. Links are `MoveLink`s that take an intent, so a link and its keyboard shortcut always lead to the same place. Links can be shared or bookmarked, and the browser's Back and Forward buttons move between Locations. The reasoning is recorded in [`docs/adr/0001-path-urls-prerendered-without-ssr.md`](docs/adr/0001-path-urls-prerendered-without-ssr.md).
 
 | URL | Screen |
 | --- | --- |
-| `/` | Index |
-| `?section=about` · `path` · `contact` | That section |
-| `?section=work&project=harbor` | Work carousel on Harbor |
-| `?section=work&view=all` | All works |
-| `?section=work&case=harbor&shot=2` | Harbor case study, screenshot 02 |
-| `?section=open-source&view=all` | All repos |
-| `?section=open-source&repo=pg-outbox` | Repo detail |
+| `/` | Home |
+| `/about` · `/experience` · `/contact` | That page |
+| `/work?project=harbor` | Work carousel on Harbor |
+| `/work/all` | Archive ("All works") |
+| `/work/harbor?shot=2` | Harbor case study, screenshot 02 |
+| `/open-source` | Open source |
+| `/open-source/all` | All packages |
+| `/open-source/pg-outbox` | Package detail |
 
-Slugs are the content file names without their number prefix (`02-harbor.md` → `harbor`). Default values are left out of the URL. Unknown values fall back to the section's main screen, and `shot` is limited to the screenshots that exist. Changing section or opening and closing a detail view adds a history entry. Moving the carousel or switching screenshot tabs replaces the current entry instead. The theme is a preference, not a page, so it stays out of the URL.
+Slugs are the content file names without their number prefix (`02-harbor.md` → `harbor`). `all` is reserved for the two indexes, so the build fails if a case study or package uses it. Default values are left out of the URL. Unknown values fall back to the page's main screen, and `shot` is limited to the screenshots that exist. The old `?page=…` addresses are not translated: they open Home. Whatever address a visitor lands on is rewritten in place to the canonical address of what it shows (`/work/missing` → `/work`, `?shot=9` → the last screenshot, a trailing slash dropped), so the address bar never shows a dead link. Changing page or opening and closing a detail view adds a history entry. Moving the carousel or switching screenshot tabs replaces the current entry instead. The theme is a preference, not a page, so it stays out of the URL.
 
-Below 860px, screens stop being fixed frames and scroll their own content. The carousel stacks, and the nav collapses to numerals with only the active section labelled. Below 680px, the secondary columns step aside. `prefers-reduced-motion` removes all movement and keeps only fades.
+### Serving
+
+The build prerenders one HTML file per page: `build/index.html`, then `build/<path>/index.html` for each Page, case study, package and the two indexes (the same list as `sitemap.xml`). Each file carries that page's own title, description, canonical and social tags, written by `src/helpers/head.helper.ts`, the same module the app uses to update the tab as the visitor moves. The JSON-LD graph and the static fallback body are site-wide and identical in every file. React doesn't render on the server. `build/404.html` is Home's copy marked `noindex`.
+
+The site runs on a VPS behind nginx. [`deploy/nginx.conf`](deploy/nginx.conf) serves `build/`:
+
+- `/work/harbor` serves `work/harbor/index.html` with no redirect.
+- A trailing slash gets a 301 to the path without it.
+- Any path with no file returns `404.html` with status 404. The app still boots there and rewrites the address to its fallback.
+
+`npm run preview` falls back to `index.html` for every path instead, so locally only the client-side title is per page.
+
+Below 860px, screens stop being fixed frames and scroll their own content. The carousel stacks, and the nav collapses to numerals with only the active page labelled. Below 680px, the secondary columns step aside. `prefers-reduced-motion` removes all movement and keeps only fades.
 
 ## Editing content
 
@@ -48,50 +62,57 @@ Each file is YAML front matter plus an optional body. The body is a paragraph re
 
 | File | Drives |
 | --- | --- |
-| `src/content/site.md` | Name, role, email, the Index screen (body = intro paragraph), footer marquee, Contact links |
-| `src/content/about.md` | About screen (body = the large statement) |
-| `src/content/path.md` | Experience rows |
-| `src/content/archive.md` | "All works" index. Set `case: <slug>` to link a row to a case study |
-| `src/content/works/NN-slug.md` | One carousel slide and case study per file (body = summary) |
-| `src/content/repos/NN-slug.md` | One open-source card and detail page per file (body = summary) |
+| `src/content/site.md` | Name, role, email, the Home page (body = intro paragraph), footer marquee, Contact links |
+| `src/content/about.md` | About page (body = the large statement) |
+| `src/content/experience.md` | Experience: one row per role |
+| `src/content/archive.md` | Every project: title, year and kind. "All works" index. Set `case: <slug>` to link a row to its case study |
+| `src/content/case-studies/NN-slug.md` | One carousel slide and case study per file (body = summary) |
+| `src/content/packages/NN-slug.md` | One open-source card and detail page per file (body = summary) |
 
 The numeric filename prefix sets the order. The slug is the filename without it, so `03-cadence.md` has the slug `cadence`.
 
-**Adding a project:** create `src/content/works/05-something.md` with the same fields as an existing one. The carousel, dots, counters, case study and prev/next all pick it up. Add a matching row in `archive.md` with `case: something`.
+**Adding a project:** add a row to `archive.md`. To give it a case study, create `src/content/case-studies/05-something.md` with the same fields as an existing one and set `case: something` on the row. The case study takes its title, year and kind from that row. The carousel, dots, counters, case study and prev/next all pick it up. The build fails if a case study has no row, or a row links to a case study that doesn't exist.
 
-**Adding a repo:** create `src/content/repos/06-name.md`. Cards show the first six. All repos are listed in the "All repos" index, which splits into two columns past ten.
+**Adding a package:** create `src/content/packages/06-name.md`. Cards show the first six. Every package is listed in the "All packages" index, which splits into two columns past ten.
 
 ## Structure
 
 ```
 components.json           shadcn/ui config (base-nova style = Base UI, CSS variables, @/ alias)
+GLOSSARY.md               Domain glossary: the words used for pages, projects and packages
+docs/adr/                 Architecture decisions
+deploy/nginx.conf         Production web server config for build/
 src/
   content/                Markdown content (see above)
-  main.tsx                Entry: mounts <App /> and loads the global styles
-  app.tsx                 View state, keyboard shortcuts, theme, intro curtain
-  pages/                  One file per screen
-    home.tsx              01 Index
-    work.tsx              02 Work carousel
-    all-works.tsx         02 All works index
-    work-detail.tsx       02 Case study
-    about.tsx             03 About
-    path.tsx              04 Path
-    open-source.tsx       05 Open source cards
-    all-repos.tsx         05 All repos index
-    repo-detail.tsx       05 Repo detail
-    contact.tsx           06 Contact
+  main.tsx                Entry: mounts the router (one catch-all route) and loads the global styles
+  app.tsx                 Location → page switch, keyboard shortcuts, theme, intro curtain
+  pages/                  One folder per page; a page's index and detail views sit inside it
+    home/                 01 Home
+    work/                 02 Work carousel
+      archive/            02 All works (the Archive)
+      case-study/         02 Case study
+    about/                03 About
+    experience/           04 Experience
+    open-source/          05 Open source cards
+      packages/           05 All packages index
+      package/            05 Package detail
+    contact/              06 Contact
   components/             Shared pieces: header, footer, curtain, texture, primitives
     ui/                   shadcn components on Base UI: button, card, tabs, separator
   styles/globals.css      Tailwind entry: theme tokens, motion travel variables, custom utilities
-  utils/
-    cn.ts                 cn() — clsx + tailwind-merge
-    content.ts            Typed access to the parsed Markdown content
-    nav.ts                Section list and URL slugs
-    query.ts              URL state (nuqs): parsers, current screen, navigation actions
-    motion.ts             Motion presets: one easing curve, shared durations
+  lib/utils.ts            cn() — clsx + tailwind-merge
+  helpers/
+    content.helper.ts     Typed access to the parsed Markdown content
+    nav.helper.ts         Page labels and URL slugs
+    location.helper.ts    Location: URL ⇄ Location, moves, keyboard map (pure; tested)
+    navigation.helper.ts  React hook that syncs the Location with the URL through react-router
+    archive.helper.ts     Links each case study to the Archive row that owns its Project
+    head.helper.ts        Title and description per Location, shared with the build (pure; tested)
+    meta.helper.ts        Keeps the tab title, description, canonical and social tags in step
+    motion.helper.ts      Motion presets: one easing curve, shared durations
 ```
 
-All file names under `src/` are kebab-case. Components are imported through the `@/` alias, for example `@/pages/work-detail` or `@/components/ui/button`.
+All file names under `src/` are kebab-case. Components are imported through the `@/` alias, for example `@/pages/work/case-study` or `@/components/ui/button`.
 
 ## Styling
 
@@ -112,7 +133,7 @@ The design tokens are mapped onto **shadcn's CSS variables** in `src/styles/glob
 `--radius` is `0`, so shadcn components keep the design's square edges.
 
 - **Breakpoints** come from the design and are mobile-first: base styles are for phones, `sm:` is ≥ 680px and `md:` is ≥ 860px (desktop, fixed frames).
-- **Motion:** all animation runs on [Motion](https://motion.dev) (`motion/react`). Presets in `src/utils/motion.ts` (`fade`, `rise`, `wipe`, `maskUp`, `slideIn`, `roll`, `loop`) share one easing curve and duration scale: spread one onto a motion element, `<motion.div {...rise(0.28)} />`. Travel distances read the `--travel-x` / `--travel-y` CSS variables, which shrink below 860px. Base UI parts animate through their `render` prop (`<Separator render={<motion.div {...wipe()} />} />`). The carousel swipe uses Motion `drag`. `MotionConfig reducedMotion="user"` honours the OS setting: no movement, fades only, and the endless loops hold still. CSS keeps only simple hover transitions.
+- **Motion:** all animation runs on [Motion](https://motion.dev) (`motion/react`). Presets in `src/helpers/motion.helper.ts` (`fade`, `rise`, `wipe`, `maskUp`, `slideIn`, `roll`, `loop`) share one easing curve and duration scale: spread one onto a motion element, `<motion.div {...rise(0.28)} />`. Travel distances read the `--travel-x` / `--travel-y` CSS variables, which shrink below 860px. Base UI parts animate through their `render` prop (`<Separator render={<motion.div {...wipe()} />} />`). The carousel swipe uses Motion `drag`. `MotionConfig reducedMotion="user"` honours the OS setting: no movement, fades only, and the endless loops hold still. CSS keeps only simple hover transitions.
 - **Custom utilities:** `mono-label`, `mono-eyebrow`, `text-outline` (ghost numerals) and `no-scrollbar`.
 - **shadcn components** are built on [Base UI](https://base-ui.com) (`@base-ui/react`), not Radix. They were added as source and adapted to the design:
   - Button has `outline`, `line` and `ghost` variants, plus `none` and `lg` sizes.

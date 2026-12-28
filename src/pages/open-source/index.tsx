@@ -1,29 +1,40 @@
 import { motion } from "motion/react";
-import { GUTTER, PAD_Y, Screen, SectionTitle } from "@/components/primitives";
-import { Button } from "@/components/ui/button";
+import type { CSSProperties } from "react";
+import {
+  GUTTER,
+  MoveLink,
+  PAD_Y,
+  PageTitle,
+  Screen
+} from "@/components/primitives";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { pad, REPOS } from "@/helpers/content.helper";
+import { PACKAGES, pad } from "@/helpers/content.helper";
 import { rise } from "@/helpers/motion.helper";
 import { cn } from "@/lib/utils";
 
-/** Cards show the first six; the rest live in the "All repos" index. */
+const MotionMoveLink = motion.create(MoveLink);
+
+/** Cards show the first six; the rest live in the package index. */
 const CARD_LIMIT = 6;
 
-/** First sentence, cut to ~68 characters so the stars · licence footer always stays visible. */
+/** First sentence only; the card clamps it to two lines. */
 function teaser(summary: string): string {
-  const t = summary.split(". ")[0];
-  return t.length > 68
-    ? `${t.slice(0, 66).replace(/[\s,;:]+$/, "")}…`
-    : t.replace(/\.?$/, ".");
+  return summary.split(". ")[0].replace(/\.?$/, ".");
 }
 
-interface Props {
-  onOpen: (i: number) => void;
-  onOpenAll: () => void;
+/**
+ * Columns that never leave a lone card on the last row: up to five in one row on wide screens,
+ * otherwise rows of two or three.
+ */
+function cardColumns(n: number) {
+  const md = n === 4 ? 2 : Math.min(n, 3);
+  const xl = n <= 5 ? n : Math.ceil(n / 2);
+  return { "--cards-md": md, "--cards-xl": xl } as CSSProperties;
 }
 
-export function OpenSourcePage({ onOpen, onOpenAll }: Props) {
-  const count = pad(REPOS.length);
+export function OpenSourcePage() {
+  const count = pad(PACKAGES.length);
   return (
     <Screen
       aria-label="Open source"
@@ -33,30 +44,33 @@ export function OpenSourcePage({ onOpen, onOpenAll }: Props) {
         PAD_Y
       )}>
       <motion.div {...rise()} className="flex items-end justify-between gap-6">
-        <SectionTitle>Open source</SectionTitle>
+        <PageTitle>Open source</PageTitle>
         <div className="flex items-baseline gap-cluster font-mono text-eyebrow tracking-label-wide uppercase">
           <span className="hidden text-muted-foreground sm:inline">
-            {count} public repos
+            {count} public packages
           </span>
-          <Button
-            variant="ghost"
-            size="none"
-            className="text-eyebrow tracking-label"
-            onClick={onOpenAll}>
-            All repos ({count}) →
-          </Button>
+          <MoveLink
+            intent={{ type: "openPackageIndex" }}
+            className={buttonVariants({
+              variant: "ghost",
+              size: "none",
+              className: "text-eyebrow tracking-label"
+            })}>
+            All packages ({count}) →
+          </MoveLink>
         </div>
       </motion.div>
 
-      <div className="grid auto-rows-[minmax(220px,auto)] grid-cols-[repeat(auto-fit,minmax(clamp(200px,20vw,270px),1fr))] gap-[clamp(10px,1.4vw,20px)] md:min-h-0 md:overflow-hidden md:auto-rows-[minmax(0,1fr)]">
-        {REPOS.slice(0, CARD_LIMIT).map((r, i) => (
+      <div
+        style={cardColumns(Math.min(PACKAGES.length, CARD_LIMIT))}
+        className="grid auto-rows-[minmax(220px,auto)] grid-cols-[repeat(auto-fit,minmax(clamp(200px,20vw,270px),1fr))] gap-[clamp(10px,1.4vw,20px)] md:min-h-0 md:grid-cols-[repeat(var(--cards-md),minmax(0,1fr))] md:overflow-hidden md:auto-rows-[minmax(0,1fr)] xl:grid-cols-[repeat(var(--cards-xl),minmax(0,1fr))]">
+        {PACKAGES.slice(0, CARD_LIMIT).map((r, i) => (
           <Card
             key={r.slug}
             render={
-              <motion.button
+              <MotionMoveLink
                 {...rise(0.05 * i)}
-                type="button"
-                onClick={() => onOpen(i)}
+                intent={{ type: "openPackage", package: i }}
               />
             }
             className="relative min-h-0 justify-between gap-[clamp(10px,1.8vh,26px)] overflow-hidden p-[clamp(12px,1.6vw,24px)] text-left transition-colors duration-300 hover:border-primary hover:bg-accent">
@@ -66,7 +80,7 @@ export function OpenSourcePage({ onOpen, onOpenAll }: Props) {
               {pad(i + 1)}
             </span>
             <span className="mono-label relative flex items-center justify-between gap-3">
-              <span>{pad(i + 1)} — Repository</span>
+              <span>{pad(i + 1)} — Package</span>
               <span className="sr-only">GitHub</span>
               <span
                 aria-hidden="true"
@@ -75,13 +89,14 @@ export function OpenSourcePage({ onOpen, onOpenAll }: Props) {
               </span>
             </span>
             <span className="relative flex min-w-0 flex-col gap-[clamp(6px,1vh,13px)]">
-              <span className="truncate font-mono text-[clamp(18px,5vw,26px)] leading-title font-bold tracking-title text-foreground md:text-[min(2.3vw,clamp(15px,3.4vh,34px))]">
+              <span className="-mb-[0.2em] truncate pb-[0.2em] font-mono text-[clamp(18px,5vw,26px)] leading-title font-bold tracking-title text-foreground md:text-[min(1.9vw,clamp(15px,3.4vh,34px))]">
                 {r.name}
               </span>
-              <span className="min-h-0 overflow-hidden text-body-sm leading-normal text-pretty text-muted-foreground">
+              {/* Always two lines tall, so titles and descriptions align across cards. */}
+              <span className="line-clamp-2 min-h-[2lh] text-body-sm leading-normal text-pretty text-muted-foreground">
                 {teaser(r.summaryText)}
               </span>
-              <span className="flex min-w-0 items-center justify-between gap-3 border-t pt-[clamp(6px,1vh,13px)] font-mono text-label tracking-label text-primary uppercase">
+              <span className="flex min-w-0 items-center justify-between gap-3 border-t pt-[clamp(6px,1vh,13px)] font-mono text-label tracking-label text-primary-ink uppercase">
                 <span className="truncate">
                   {r.stars} stars · {r.license}
                 </span>

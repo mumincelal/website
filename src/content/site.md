@@ -1,11 +1,12 @@
 ---
-# Identity, header, footer and the Index / Contact screens.
+# Identity, header, footer and the Home / Contact pages.
 name: Mümin Celal Pinar
 role: Software Engineer
 email: mumincelalpinar@gmail.com
 
-index:
-  eyebrow: Portfolio — 2026
+home:
+  # The intro curtain's second line.
+  curtain: Portfolio — 2026
   headline:
     - Mümin Celal Pinar
     - makes fast, durable products
@@ -18,13 +19,12 @@ index:
 marquee: Available for select engagements — Product design & front-end — Remote from Izmir
 
 contact:
-  eyebrow: 06 — Contact
   links:
     - { label: GitHub, href: "https://github.com/mumincelal" }
     - { label: LinkedIn, href: "https://linkedin.com/in/mumincelal" }
     - { label: Résumé, href: "https://mumincelal.com/resume.pdf" }
 
-# Search, social and AI-engine settings (read by the SEO plugin in vite.config.ts and src/utils/meta.ts).
+# Search, social and AI-engine settings (read by the SEO plugin in vite.config.ts and src/helpers/meta.helper.ts).
 seo:
   url: https://mumincelal.com
   title: Mümin Celal Pinar — Software Engineer

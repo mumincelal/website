@@ -1,6 +1,7 @@
 ---
-# Every project, newest first. `case` links a row to a file in content/works
-# (by its slug, the filename without the numeric prefix); leave it out for no case study.
+# Every Project, newest first. Each row owns its Project's title, year and kind.
+# `case` links a row to its case study in content/case-studies (by slug, the filename
+# without the numeric prefix); leave it out for no case study. Every case study needs a row.
 range: 2021 — 2026
 entries:
   - { year: "2026", title: Ledger, kind: Product · Fintech, case: ledger }

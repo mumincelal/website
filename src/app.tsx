@@ -3,23 +3,27 @@ import { Curtain } from "@/components/curtain";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Texture } from "@/components/texture";
+import { keyIntent, type Location, pageOf } from "@/helpers/location.helper";
 import { useDocumentMeta } from "@/helpers/meta.helper";
-import { S } from "@/helpers/nav.helper";
-import { usePageQuery } from "@/helpers/query.helper";
+import {
+  type Go,
+  useCanonicalUrl,
+  useCurrentLocation
+} from "@/helpers/navigation.helper";
 import { AboutPage } from "@/pages/about";
 import { ContactPage } from "@/pages/contact";
+import { ExperiencePage } from "@/pages/experience";
 import { HomePage } from "@/pages/home";
 import { OpenSourcePage } from "@/pages/open-source";
-import { PathPage } from "@/pages/path";
-import { AllReposPage } from "@/pages/repos";
-import { RepoDetailPage } from "@/pages/repos/detail";
+import { PackageDetailPage } from "@/pages/open-source/package";
+import { PackageIndexPage } from "@/pages/open-source/packages";
 import { WorkPage } from "@/pages/work";
-import { AllWorksPage } from "@/pages/works";
-import { WorkDetailPage } from "@/pages/works/detail";
+import { ArchivePage } from "@/pages/work/archive";
+import { CaseStudyPage } from "@/pages/work/case-study";
 
 type Theme = "dark" | "light";
 
-const INTRO_KEY = "nk-intro";
+const INTRO_KEY = "mc-intro";
 
 /** The overture plays once per browser session so it never taxes navigation. */
 function shouldPlayIntro(): boolean {
@@ -35,8 +39,9 @@ function shouldPlayIntro(): boolean {
 }
 
 export function App() {
-  const { view, slide, shot, nav } = usePageQuery();
-  useDocumentMeta(view);
+  useCanonicalUrl();
+  const { location, go } = useCurrentLocation();
+  useDocumentMeta(location);
   const [theme, setTheme] = useState<Theme>("dark");
   const [dir, setDir] = useState<1 | -1>(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
@@ -53,125 +58,47 @@ export function App() {
     []
   );
 
-  // The carousel animates in from the side it came from.
-  const stepSlide = (d: 1 | -1) => {
-    setDir(d);
-    nav.stepSlide(d);
-  };
-  const goSlide = (i: number) => {
-    setDir(i >= slide ? 1 : -1);
-    nav.goSlide(i);
-  };
-
-  const { active, detail, all, repo, allRepos } = view;
-  const inDetail = detail !== null || repo !== null;
-  const inIndex = all || allRepos;
-  const onCarousel = active === S.work && !all && detail === null;
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) {
         return;
       }
-      const k = e.key;
-
-      if (k === "t" || k === "T") {
+      if (e.key === "t" || e.key === "T") {
         return toggleTheme();
       }
-      if (k === "Escape") {
-        if (inDetail) {
-          nav.closeDetail();
-        } else if (inIndex) {
-          nav.closeIndex();
-        }
+      const intent = keyIntent(e.key);
+      if (!intent) {
         return;
       }
-      const forward = k === "ArrowRight" || k === "ArrowDown";
-      const back = k === "ArrowLeft" || k === "ArrowUp";
+      const arrow = intent.type === "step" || intent.type === "stepPage";
       // Arrow keys inside a focused tab list belong to the tabs.
       if (
-        (forward || back) &&
+        arrow &&
         (e.target as Element | null)?.closest?.('[role="tablist"]')
       ) {
         return;
       }
-      if (forward || back) {
+      if (arrow) {
         e.preventDefault();
-        const d = forward ? 1 : -1;
-        const horizontal = k === "ArrowRight" || k === "ArrowLeft";
-        if (detail !== null) {
-          nav.stepWork(d);
-        } else if (repo !== null) {
-          nav.stepRepo(d);
-        } else if (onCarousel && horizontal) {
-          setDir(d);
-          nav.stepSlide(d);
-        } else {
-          nav.stepSection(d);
-        }
-        return;
       }
-      if (/^[1-6]$/.test(k)) {
-        nav.go(Number(k) - 1);
+      // The carousel animates in from the side it came from.
+      if (intent.type === "step") {
+        setDir(intent.by);
       }
+      go(intent);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [nav, detail, repo, inDetail, inIndex, onCarousel, toggleTheme]);
+  }, [go, toggleTheme]);
+
+  const active = pageOf(location);
 
   return (
     <div className="fixed inset-0 grid grid-rows-[64px_1fr_52px] [@media(max-height:500px)]:grid-rows-[48px_1fr_40px] overflow-hidden bg-background font-sans text-foreground">
-      <Header
-        active={active}
-        onGo={nav.go}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+      <Header active={active} theme={theme} onToggleTheme={toggleTheme} />
 
       <main className="relative z-2 min-h-0 overflow-hidden">
-        {active === S.index && <HomePage />}
-
-        {active === S.work && detail === null && !all && (
-          <WorkPage
-            index={slide}
-            dir={dir}
-            onStep={stepSlide}
-            onGo={goSlide}
-            onOpen={nav.openWork}
-            onOpenAll={nav.openAllWorks}
-          />
-        )}
-        {active === S.work && detail === null && all && (
-          <AllWorksPage onOpen={nav.openWork} onClose={nav.closeIndex} />
-        )}
-        {active === S.work && detail !== null && (
-          <WorkDetailPage
-            index={detail}
-            shot={shot}
-            onShot={nav.setShot}
-            onStep={nav.stepWork}
-            onClose={nav.closeDetail}
-          />
-        )}
-
-        {active === S.about && <AboutPage />}
-        {active === S.path && <PathPage />}
-
-        {active === S.open && repo === null && !allRepos && (
-          <OpenSourcePage onOpen={nav.openRepo} onOpenAll={nav.openAllRepos} />
-        )}
-        {active === S.open && repo === null && allRepos && (
-          <AllReposPage onOpen={nav.openRepo} onClose={nav.closeIndex} />
-        )}
-        {active === S.open && repo !== null && (
-          <RepoDetailPage
-            index={repo}
-            onStep={nav.stepRepo}
-            onClose={nav.closeDetail}
-          />
-        )}
-
-        {active === S.contact && <ContactPage />}
+        <LocationView location={location} go={go} dir={dir} setDir={setDir} />
       </main>
 
       <Footer active={active} />
@@ -180,4 +107,59 @@ export function App() {
       {intro && <Curtain onDone={() => setIntro(false)} />}
     </div>
   );
+}
+
+/** Links inside the pages move by themselves (MoveLink); only slide and screenshot state is wired here. */
+function LocationView({
+  location,
+  go,
+  dir,
+  setDir
+}: {
+  location: Location;
+  go: Go;
+  dir: 1 | -1;
+  setDir: (d: 1 | -1) => void;
+}) {
+  switch (location.kind) {
+    case "home":
+      return <HomePage />;
+    case "carousel":
+      return (
+        <WorkPage
+          index={location.project}
+          dir={dir}
+          onStep={(by) => {
+            setDir(by);
+            go({ type: "step", by });
+          }}
+          onGo={(project) => {
+            setDir(project >= location.project ? 1 : -1);
+            go({ type: "goSlide", project });
+          }}
+        />
+      );
+    case "archive":
+      return <ArchivePage />;
+    case "caseStudy":
+      return (
+        <CaseStudyPage
+          index={location.caseStudy}
+          shot={location.shot}
+          onShot={(shot) => go({ type: "showShot", shot })}
+        />
+      );
+    case "about":
+      return <AboutPage />;
+    case "experience":
+      return <ExperiencePage />;
+    case "openSource":
+      return <OpenSourcePage />;
+    case "packageIndex":
+      return <PackageIndexPage />;
+    case "packageDetail":
+      return <PackageDetailPage index={location.package} />;
+    case "contact":
+      return <ContactPage />;
+  }
 }

@@ -1,9 +1,24 @@
 import { motion } from "motion/react";
 import type * as React from "react";
-import { Button } from "@/components/ui/button";
+import { Link, type LinkProps } from "react-router";
+import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import type { Intent } from "@/helpers/location.helper";
 import { fade, maskUp, wipe } from "@/helpers/motion.helper";
+import { useCurrentLocation } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
+
+/**
+ * A real link for a move from the current Location: its address and its push / replace come
+ * from `move()`, the same as the keyboard's, so cmd-click opens the same place in a new tab.
+ */
+export function MoveLink({
+  intent,
+  ...props
+}: Omit<LinkProps, "to" | "replace"> & { intent: Intent }) {
+  const { linkTo } = useCurrentLocation();
+  return <Link {...linkTo(intent)} {...props} />;
+}
 
 /**
  * One full-screen view inside <main>. Desktop: a fixed frame that clips.
@@ -42,7 +57,11 @@ export function Rule({
   );
 }
 
-/** Display type that rises out of a clipped line box. */
+/**
+ * Display type that rises out of a clipped line box. The padding keeps descenders and the last
+ * glyph inside the clip; the negative margins take that room back out of the layout. The bottom
+ * padding sits on the moving span so that `maskUp`, a percentage of its height, still hides it fully.
+ */
 export function MaskLine({
   children,
   delay,
@@ -53,17 +72,21 @@ export function MaskLine({
   className?: string;
 }) {
   return (
-    <span className={cn("block overflow-hidden pb-[0.06em]", className)}>
-      <motion.span className="block" {...maskUp(delay)}>
+    <span
+      className={cn(
+        "-mr-[0.08em] -mb-[0.16em] block overflow-hidden pr-[0.08em]",
+        className
+      )}>
+      <motion.span className="block pb-[0.22em]" {...maskUp(delay)}>
         {children}
       </motion.span>
     </span>
   );
 }
 
-export function SectionTitle({ children }: { children: React.ReactNode }) {
+export function PageTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-section leading-display font-extrabold tracking-display">
+    <h2 className="text-page-title leading-display font-extrabold tracking-display">
       <MaskLine>{children}</MaskLine>
     </h2>
   );
@@ -77,23 +100,19 @@ export function IndexTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** "← Work" */
-export function BackButton({
-  label,
-  onClick
-}: {
-  label: string;
-  onClick: () => void;
-}) {
+/** "← Work": closes the Index or detail onto its Page, like Esc. */
+export function BackLink({ label }: { label: string }) {
   return (
-    <Button
-      variant="ghost"
-      size="none"
-      onClick={onClick}
-      className="gap-2.25 text-eyebrow tracking-label-wide uppercase">
+    <MoveLink
+      intent={{ type: "close" }}
+      className={buttonVariants({
+        variant: "ghost",
+        size: "none",
+        className: "gap-2.25 text-eyebrow tracking-label-wide uppercase"
+      })}>
       <span aria-hidden="true">←</span>
       <span>{label}</span>
-    </Button>
+    </MoveLink>
   );
 }
 
@@ -103,49 +122,46 @@ export function BackButton({
  */
 export function DetailBar({
   back,
-  onBack,
   href,
   linkLabel,
   shortLabel,
-  position,
-  onStep
+  position
 }: {
   back: string;
-  onBack: () => void;
   href: string;
   linkLabel: string;
   shortLabel: string;
   position: string;
-  onStep: (d: number) => void;
 }) {
+  const step = buttonVariants({ variant: "outline" });
   return (
     <motion.div
       {...fade()}
       className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 sm:flex-nowrap">
-      <BackButton label={back} onClick={onBack} />
-      <div className="flex w-full items-center justify-between gap-3.5 font-mono text-eyebrow tracking-label whitespace-nowrap text-faint uppercase sm:w-auto">
+      <BackLink label={back} />
+      <div className="flex w-full items-center justify-between gap-3.5 font-mono text-eyebrow tracking-label whitespace-nowrap text-muted-foreground uppercase sm:w-auto">
         <a
           href={href}
           target={href.startsWith("http") ? "_blank" : undefined}
           rel="noreferrer"
-          className="tracking-label-wide text-primary transition-colors duration-300 hover:text-foreground pointer-coarse:hit-area">
+          className="tracking-label-wide text-primary-ink transition-colors duration-300 hover:text-foreground pointer-coarse:hit-area">
           <span className="sm:hidden">{shortLabel}</span>
           <span className="hidden sm:inline">{linkLabel}</span> ↗
         </a>
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <span>{position}</span>
-          <Button variant="outline" onClick={() => onStep(-1)}>
+          <MoveLink intent={{ type: "step", by: -1 }} className={step}>
             Prev
-          </Button>
-          <Button variant="outline" onClick={() => onStep(1)}>
+          </MoveLink>
+          <MoveLink intent={{ type: "step", by: 1 }} className={step}>
             Next
-          </Button>
+          </MoveLink>
         </div>
       </div>
     </motion.div>
   );
 }
 
-/** Display-type index row (All works, All repos): indents and fills on hover. */
+/** Display-type index row (All works, All packages): indents and fills on hover. */
 export const INDEX_ROW =
   "relative grid items-center gap-row border-t px-row-x text-left [transition:background-color_0.3s_ease,padding_0.5s_var(--ease-expo)] hover:bg-accent hover:pl-row-indent";

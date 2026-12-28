@@ -7,28 +7,25 @@ import {
   Screen
 } from "@/components/primitives";
 import { SITE } from "@/helpers/content.helper";
-import { fade, rise } from "@/helpers/motion.helper";
+import { rise } from "@/helpers/motion.helper";
 import { cn } from "@/lib/utils";
 
 export function HomePage() {
-  const { eyebrow, headline, facts } = SITE.index;
+  const { headline, facts } = SITE.home;
   return (
     <Screen
-      aria-label="Index"
+      aria-label="Home"
       className={cn(
         "flex flex-col justify-center-safe gap-[clamp(12px,2.4vh,32px)]",
         GUTTER,
         PAD_Y_STATEMENT
       )}>
-      <motion.div {...fade()} className="mono-eyebrow">
-        {eyebrow}
-      </motion.div>
-      <h1 className="text-[clamp(34px,6.8vw,118px)] leading-[0.84] font-extrabold tracking-tighter text-balance">
+      <h1 className="text-[clamp(34px,6.8vw,96px)] leading-[0.84] font-extrabold tracking-display text-balance">
         {headline.map((line, i) => (
           <MaskLine
             key={line}
             delay={0.06 + i * 0.11}
-            className={cn("pb-[0.04em]", i > 0 && "text-faint")}>
+            className={cn("-mb-[0.18em]", i > 0 && "text-faint")}>
             {line}
           </MaskLine>
         ))}
