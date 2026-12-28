@@ -7,11 +7,11 @@ import {
   Screen
 } from "@/components/primitives";
 import { SITE } from "@/helpers/content.helper";
-import { fade, rise } from "@/helpers/motion.helper";
+import { rise } from "@/helpers/motion.helper";
 import { cn } from "@/lib/utils";
 
 export function HomePage() {
-  const { eyebrow, headline, facts } = SITE.home;
+  const { headline, facts } = SITE.home;
   return (
     <Screen
       aria-label="Home"
@@ -20,10 +20,7 @@ export function HomePage() {
         GUTTER,
         PAD_Y_STATEMENT
       )}>
-      <motion.div {...fade()} className="mono-eyebrow">
-        {eyebrow}
-      </motion.div>
-      <h1 className="text-[clamp(34px,6.8vw,118px)] leading-[0.84] font-extrabold tracking-tighter text-balance">
+      <h1 className="text-[clamp(34px,6.8vw,96px)] leading-[0.84] font-extrabold tracking-display text-balance">
         {headline.map((line, i) => (
           <MaskLine
             key={line}

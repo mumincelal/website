@@ -5,7 +5,8 @@ role: Software Engineer
 email: mumincelalpinar@gmail.com
 
 home:
-  eyebrow: Portfolio — 2026
+  # The intro curtain's second line.
+  curtain: Portfolio — 2026
   headline:
     - Mümin Celal Pinar
     - makes fast, durable products
@@ -18,7 +19,6 @@ home:
 marquee: Available for select engagements — Product design & front-end — Remote from Izmir
 
 contact:
-  eyebrow: 06 — Contact
   links:
     - { label: GitHub, href: "https://github.com/mumincelal" }
     - { label: LinkedIn, href: "https://linkedin.com/in/mumincelal" }

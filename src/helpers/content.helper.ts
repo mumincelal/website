@@ -63,16 +63,15 @@ export interface Site {
   name: string;
   role: string;
   email: string;
-  home: { eyebrow: string; headline: [string, string]; facts: string[][] };
+  home: { curtain: string; headline: [string, string]; facts: string[][] };
   marquee: string;
-  contact: { eyebrow: string; links: { label: string; href: string }[] };
+  contact: { links: { label: string; href: string }[] };
   /** Search, social and AI-engine settings (also read at build time by the SEO plugin in vite.config.ts). */
   seo: { url: string; title: string; description: string };
   introHtml: string;
 }
 
 export interface About {
-  eyebrow: string;
   columns: { title: string; text: string }[];
   statementHtml: string;
 }

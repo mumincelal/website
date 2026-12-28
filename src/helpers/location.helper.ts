@@ -5,7 +5,7 @@ import { PAGE_SLUGS } from "./nav.helper.ts";
  * Where the visitor is (GLOSSARY.md): one Page, plus at most one Index, Case study or Package
  * detail open inside it. The URL is the source of truth, and this module is the only place that
  * reads it, writes it and decides where each move goes. Pure: no React, no DOM, no content import,
- * so the app (navigation.helper.ts, router.tsx) and the build (vite.config.ts) share it.
+ * so the app (navigation.helper.ts) and the build (vite.config.ts) share it.
  *
  *   /                          Home
  *   /work?project=harbor       Carousel on Harbor
@@ -57,8 +57,8 @@ export interface Move {
 /** The path segment of a Page's Index, so no Case study or Package may use it as a slug. */
 export const INDEX_SLUG = "all";
 
-/** The path of each kind of Location, as router patterns; the route tree is built from these. */
-export const PATHS = {
+/** The path of each kind of Location; `:slug` is a Case study's or Package's slug. */
+const PATHS = {
   home: "/",
   carousel: "/work",
   archive: `/work/${INDEX_SLUG}`,

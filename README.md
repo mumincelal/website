@@ -27,7 +27,7 @@ Six pages, one at a time: Home, Work, About, Experience, Open source, Contact. T
 
 ### URLs
 
-Every Location (the Page plus whatever is open inside it) has its own path. `src/helpers/location.helper.ts` is the one place that reads and writes it and decides where each key, click and swipe leads. It also exports the path patterns that the [react-router](https://reactrouter.com) route tree in `src/router.tsx` is built from. The router only syncs the URL with the browser (`src/helpers/navigation.helper.ts`). Links can be shared or bookmarked, and the browser's Back and Forward buttons move between Locations. The reasoning is recorded in [`docs/adr/0001-path-urls-prerendered-without-ssr.md`](docs/adr/0001-path-urls-prerendered-without-ssr.md).
+Every Location (the Page plus whatever is open inside it) has its own path. `src/helpers/location.helper.ts` is the one place that reads and writes it and decides where each key, click and swipe leads. [react-router](https://reactrouter.com) only keeps the URL and history in sync with the browser. It has one catch-all route (`src/main.tsx`) and a hook in `src/helpers/navigation.helper.ts`. Links are `MoveLink`s that take an intent, so a link and its keyboard shortcut always lead to the same place. Links can be shared or bookmarked, and the browser's Back and Forward buttons move between Locations. The reasoning is recorded in [`docs/adr/0001-path-urls-prerendered-without-ssr.md`](docs/adr/0001-path-urls-prerendered-without-ssr.md).
 
 | URL | Screen |
 | --- | --- |
@@ -84,9 +84,8 @@ docs/adr/                 Architecture decisions
 deploy/nginx.conf         Production web server config for build/
 src/
   content/                Markdown content (see above)
-  main.tsx                Entry: mounts the router and loads the global styles
-  router.tsx              Route tree built from the Location module's paths; one view per Location kind
-  app.tsx                 Root layout route: keyboard shortcuts, theme, intro curtain, header and footer
+  main.tsx                Entry: mounts the router (one catch-all route) and loads the global styles
+  app.tsx                 Location → page switch, keyboard shortcuts, theme, intro curtain
   pages/                  One folder per page; a page's index and detail views sit inside it
     home/                 01 Home
     work/                 02 Work carousel

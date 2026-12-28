@@ -3,15 +3,12 @@ import { DetailBar, GUTTER, Screen } from "@/components/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CASE_STUDIES, pad } from "@/helpers/content.helper";
 import { fade, rise } from "@/helpers/motion.helper";
-import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
   index: number;
   shot: number;
   onShot: (i: number) => void;
-  stepTo: (d: 1 | -1) => LinkTarget;
-  closeTo: LinkTarget;
 }
 
 const CHART = [38, 54, 44, 70, 50, 62, 86, 58, 74, 48, 92, 64, 52, 78, 46, 68];
@@ -81,7 +78,7 @@ function Sketch({ kind }: { kind: number }) {
   );
 }
 
-export function CaseStudyPage({ index, shot, onShot, stepTo, closeTo }: Props) {
+export function CaseStudyPage({ index, shot, onShot }: Props) {
   const w = CASE_STUDIES[index];
   const num = pad(index + 1);
   const meta: [string, string][] = [
@@ -100,15 +97,13 @@ export function CaseStudyPage({ index, shot, onShot, stepTo, closeTo }: Props) {
       )}>
       <DetailBar
         back="Work"
-        backTo={closeTo}
         href={w.url}
         linkLabel="Visit live site"
         shortLabel="Live site"
         position={`${num} / ${pad(CASE_STUDIES.length)}`}
-        stepTo={stepTo}
       />
 
-      {/* Hero: screenshot tabs above, tagline + title + ghost numeral below */}
+      {/* Hero: screenshot tabs above, title, tagline and ghost numeral below */}
       <Tabs
         value={String(shot)}
         onValueChange={(v) => onShot(Number(v))}
@@ -144,11 +139,14 @@ export function CaseStudyPage({ index, shot, onShot, stepTo, closeTo }: Props) {
           </div>
         </div>
         <div className="flex min-h-0 items-end justify-between gap-[clamp(16px,3vw,44px)] border-t px-[clamp(14px,2.2vw,30px)] py-[clamp(8px,1.5vh,20px)]">
-          <div className="flex min-w-0 flex-col gap-[clamp(3px,0.6vh,9px)]">
-            <span className="mono-eyebrow">{w.tagline}</span>
-            <h2 className="text-[min(7.2vw,clamp(26px,7.2vh,118px))] leading-[0.82] font-extrabold tracking-tighter text-balance">
+          {/* The Tagline follows the title, as on the Carousel; nothing sits above a heading. */}
+          <div className="flex min-w-0 flex-col gap-[clamp(6px,0.9vh,11px)]">
+            <h2 className="text-[min(7.2vw,clamp(26px,7.2vh,96px))] leading-[0.82] font-extrabold tracking-display text-balance">
               {w.title}
             </h2>
+            <span className="font-mono text-label tracking-label-wide text-primary-ink uppercase">
+              {w.tagline}
+            </span>
           </div>
           <span
             aria-hidden="true"
@@ -182,7 +180,7 @@ export function CaseStudyPage({ index, shot, onShot, stepTo, closeTo }: Props) {
             <div
               key={p}
               className="flex flex-col gap-1.75 border-t pt-[clamp(7px,1.2vh,14px)]">
-              <span className="font-mono text-label tracking-label text-primary">
+              <span className="font-mono text-label tracking-label text-primary-ink">
                 {pad(i + 1)}
               </span>
               <span className="text-body-sm leading-copy text-pretty text-muted-foreground">

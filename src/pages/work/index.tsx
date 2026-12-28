@@ -1,6 +1,5 @@
 import { motion, type PanInfo, useDragControls } from "motion/react";
-import { Link } from "react-router";
-import { GUTTER, PageTitle, Screen } from "@/components/primitives";
+import { GUTTER, MoveLink, PageTitle, Screen } from "@/components/primitives";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   ARCHIVE,
@@ -9,7 +8,6 @@ import {
   pad
 } from "@/helpers/content.helper";
 import { EASE, rise, slideIn } from "@/helpers/motion.helper";
-import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -18,8 +16,6 @@ interface Props {
   /** Arrows, dots and swipes move the slide in place, so they stay buttons. */
   onStep: (d: 1 | -1) => void;
   onGo: (i: number) => void;
-  openTo: (i: number) => LinkTarget;
-  allTo: LinkTarget;
 }
 
 /** Deterministic placeholder bars derived from the title, so each project draws its own chart. */
@@ -37,7 +33,7 @@ const SWIPE_VELOCITY = 500;
 /** How far the screen follows the finger: 0.32 of the drag distance. */
 const SWIPE_DAMPING = 0.32;
 
-export function WorkPage({ index, dir, onStep, onGo, openTo, allTo }: Props) {
+export function WorkPage({ index, dir, onStep, onGo }: Props) {
   const w = CASE_STUDIES[index];
   const drag = useDragControls();
 
@@ -68,7 +64,7 @@ export function WorkPage({ index, dir, onStep, onGo, openTo, allTo }: Props) {
         )}>
         <PageTitle>Work</PageTitle>
         <div className="flex items-center gap-[clamp(12px,1.5vw,22px)] font-mono text-label tracking-label uppercase">
-          <span className="text-faint">
+          <span className="text-muted-foreground">
             {pad(index + 1)} / {pad(CASE_STUDIES.length)}
           </span>
           <div className="hidden items-center gap-1.5 md:flex">
@@ -89,8 +85,8 @@ export function WorkPage({ index, dir, onStep, onGo, openTo, allTo }: Props) {
               →
             </Button>
           </div>
-          <Link
-            {...allTo}
+          <MoveLink
+            intent={{ type: "openArchive" }}
             className={buttonVariants({
               variant: "ghost",
               size: "none",
@@ -100,7 +96,7 @@ export function WorkPage({ index, dir, onStep, onGo, openTo, allTo }: Props) {
               All works ({pad(ARCHIVE.length)}) →
             </span>
             <span className="md:hidden">All ({pad(ARCHIVE.length)}) →</span>
-          </Link>
+          </MoveLink>
         </div>
       </motion.div>
 
@@ -192,27 +188,27 @@ export function WorkPage({ index, dir, onStep, onGo, openTo, allTo }: Props) {
             <h3 className="text-[clamp(28px,2.9vw,46px)] leading-display font-extrabold tracking-display text-balance">
               {w.title}
             </h3>
-            <span className="font-mono text-label tracking-label-wide text-primary uppercase">
+            <span className="font-mono text-label tracking-label-wide text-primary-ink uppercase">
               {w.tagline}
             </span>
           </motion.div>
           <motion.p
             key={`p${index}`}
             {...enter}
-            className="font-mono text-[clamp(10.5px,0.75vw,11.5px)] leading-[1.95] tracking-[0.06em] text-pretty text-fg2 uppercase"
+            className="text-[clamp(13px,0.95vw,15px)] leading-copy text-pretty text-fg2"
             // biome-ignore lint/security/noDangerouslySetInnerHtml: build-time HTML from our own src/content Markdown
             dangerouslySetInnerHTML={{ __html: w.summaryHtml }}
           />
-          <Link
-            {...openTo(index)}
+          <MoveLink
+            intent={{ type: "openCaseStudy", caseStudy: index }}
             className={buttonVariants({
               variant: "line",
               size: "lg",
               className: "self-stretch md:min-h-0 md:self-start"
             })}>
             View project
-          </Link>
-          <span className="text-center font-mono text-micro tracking-[0.18em] text-faint uppercase md:hidden">
+          </MoveLink>
+          <span className="text-center font-mono text-micro tracking-[0.18em] text-muted-foreground uppercase md:hidden">
             Swipe to move between projects
           </span>
         </div>

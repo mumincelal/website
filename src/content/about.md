@@ -1,5 +1,4 @@
 ---
-eyebrow: 03 — About
 columns:
   - title: Approach
     text: Start with the hardest screen, build it for real, then let the architecture follow what it needed.

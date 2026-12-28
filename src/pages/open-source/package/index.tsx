@@ -3,16 +3,9 @@ import { DetailBar, GUTTER, PAD_Y, Screen } from "@/components/primitives";
 import { Card } from "@/components/ui/card";
 import { PACKAGES, pad } from "@/helpers/content.helper";
 import { fade, rise } from "@/helpers/motion.helper";
-import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
-interface Props {
-  index: number;
-  stepTo: (d: 1 | -1) => LinkTarget;
-  closeTo: LinkTarget;
-}
-
-export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
+export function PackageDetailPage({ index }: { index: number }) {
   const r = PACKAGES[index];
   const stats: [string, string][] = [
     ["Stars", r.stars],
@@ -30,12 +23,10 @@ export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
       )}>
       <DetailBar
         back="Open source"
-        backTo={closeTo}
         href={r.url}
         linkLabel="View on GitHub"
         shortLabel="GitHub"
         position={`${pad(index + 1)} / ${pad(PACKAGES.length)}`}
-        stepTo={stepTo}
       />
 
       <motion.div
@@ -44,7 +35,7 @@ export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
         <h2 className="font-mono text-[clamp(22px,3.4vw,52px)] leading-title font-medium tracking-title">
           {r.name}
         </h2>
-        <span className="font-mono text-eyebrow tracking-label-wide text-primary uppercase">
+        <span className="font-mono text-eyebrow tracking-label-wide text-primary-ink uppercase">
           Since {r.since}
         </span>
       </motion.div>
@@ -62,7 +53,7 @@ export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
               <div
                 key={p}
                 className="grid grid-cols-[32px_1fr] items-baseline gap-3 border-t py-[clamp(5px,1vh,12px)]">
-                <span className="font-mono text-label text-primary">
+                <span className="font-mono text-label text-primary-ink">
                   {pad(i + 1)}
                 </span>
                 <span className="text-body-sm leading-copy text-pretty text-muted-foreground">
@@ -74,7 +65,7 @@ export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
           <Card
             render={<motion.div {...fade(0.26, 0.6)} />}
             className="shrink-0 flex-row items-center gap-2.5 px-3 py-2.5 font-mono">
-            <span className="text-eyebrow text-primary">$</span>
+            <span className="text-eyebrow text-primary-ink">$</span>
             <span className="truncate text-code text-fg2">{r.install}</span>
           </Card>
         </div>
@@ -85,7 +76,7 @@ export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
           <div className="grid grid-cols-3 gap-2.5">
             {stats.map(([k, v], i) => (
               <Card key={k} className="gap-1 p-2.5 font-mono">
-                <span className="text-tag tracking-label text-faint uppercase">
+                <span className="text-tag tracking-label text-muted-foreground uppercase">
                   {k}
                 </span>
                 <span
@@ -112,7 +103,7 @@ export function PackageDetailPage({ index, stepTo, closeTo }: Props) {
                 />
               ))}
             </div>
-            <span className="font-mono text-tag tracking-label text-faint uppercase">
+            <span className="font-mono text-tag tracking-label text-muted-foreground uppercase">
               Commits — last 12 months
             </span>
           </Card>

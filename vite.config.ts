@@ -106,7 +106,7 @@ interface SiteContent {
   role: string;
   email: string;
   intro: string;
-  home: { eyebrow: string; headline: string[]; facts: string[][] };
+  home: { curtain: string; headline: string[]; facts: string[][] };
   contact: { links: { label: string; href: string }[] };
   seo: SeoSettings;
   about: { statement: string; columns: { title: string; text: string }[] };

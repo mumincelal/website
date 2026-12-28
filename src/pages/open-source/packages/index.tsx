@@ -1,23 +1,17 @@
 import { motion } from "motion/react";
-import { Link } from "react-router";
 import {
   BackLink,
   GUTTER,
   INDEX_ROW,
   IndexTitle,
+  MoveLink,
   Screen
 } from "@/components/primitives";
 import { PACKAGES, pad } from "@/helpers/content.helper";
 import { fade } from "@/helpers/motion.helper";
-import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
-interface Props {
-  openTo: (i: number) => LinkTarget;
-  closeTo: LinkTarget;
-}
-
-export function PackageIndexPage({ openTo, closeTo }: Props) {
+export function PackageIndexPage() {
   return (
     <Screen
       aria-label="All packages"
@@ -34,7 +28,7 @@ export function PackageIndexPage({ openTo, closeTo }: Props) {
             {pad(PACKAGES.length)} public · MIT unless noted
           </span>
         </div>
-        <BackLink label="Open source" to={closeTo} />
+        <BackLink label="Open source" />
       </motion.div>
 
       {/* Past ten entries the index splits into two columns. */}
@@ -44,9 +38,9 @@ export function PackageIndexPage({ openTo, closeTo }: Props) {
           PACKAGES.length > 10 && "sm:grid-cols-2"
         )}>
         {PACKAGES.map((r, i) => (
-          <Link
+          <MoveLink
             key={r.slug}
-            {...openTo(i)}
+            intent={{ type: "openPackage", package: i }}
             className={cn(
               INDEX_ROW,
               "py-[clamp(3px,0.8vh,11px)]",
@@ -61,13 +55,13 @@ export function PackageIndexPage({ openTo, closeTo }: Props) {
             <span className="hidden truncate text-meta text-muted-foreground sm:block">
               {r.summaryText.split(/[.,]/)[0]}
             </span>
-            <span className="font-mono text-label tracking-label whitespace-nowrap text-primary uppercase">
+            <span className="font-mono text-label tracking-label whitespace-nowrap text-primary-ink uppercase">
               {r.stars} stars
             </span>
-            <span className="hidden text-right font-mono text-tag tracking-label whitespace-nowrap text-faint uppercase sm:block">
+            <span className="hidden text-right font-mono text-tag tracking-label whitespace-nowrap text-muted-foreground uppercase sm:block">
               {r.license}
             </span>
-          </Link>
+          </MoveLink>
         ))}
       </div>
     </Screen>

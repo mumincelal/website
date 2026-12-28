@@ -14,7 +14,7 @@ export const NAVIGATION = createNavigation({
 });
 
 /** Props for a react-router `<Link>`: where a move leads and whether it replaces history. */
-export interface LinkTarget {
+interface LinkTarget {
   to: string;
   replace: boolean;
 }
@@ -25,12 +25,10 @@ const targetOf = (next: Move): LinkTarget => ({
 });
 
 /**
- * Syncs the router's URL with the Location module: the current Location, and two ways to move:
+ * The router's URL read through the Location module: the current Location, and two ways to move.
  * `go` for keys, swipes and buttons, `linkTo` for links. Both follow `move()`, so they never drift.
- * Called once, by the layout route; route elements get all three through the outlet.
  */
 export function useCurrentLocation() {
-  // The path is read by the Location module, never by route params, so there is one reader.
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const location = useMemo(
@@ -58,18 +56,24 @@ export function useCurrentLocation() {
     [location, navigate]
   );
 
-  // Whatever URL the visitor lands on is rewritten to the one the Location writes back, in place:
-  // unknown paths and slugs, an out-of-range screenshot, default values, a trailing slash.
+  return { location, go, linkTo };
+}
+
+/**
+ * Whatever URL the visitor lands on is rewritten to the one the Location writes back, in place:
+ * unknown paths and slugs, an out-of-range screenshot, default values, a trailing slash.
+ * Called once, by the app.
+ */
+export function useCanonicalUrl() {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   const here = pathname + search;
-  const canonical = NAVIGATION.href(location);
+  const canonical = NAVIGATION.href(NAVIGATION.fromUrl(pathname, search));
   useEffect(() => {
     if (here !== canonical) {
       navigate(canonical, { replace: true });
     }
   }, [here, canonical, navigate]);
-
-  return { location, go, linkTo };
 }
 
 export type Go = ReturnType<typeof useCurrentLocation>["go"];
-export type LinkTo = ReturnType<typeof useCurrentLocation>["linkTo"];

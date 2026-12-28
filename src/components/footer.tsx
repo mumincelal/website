@@ -10,7 +10,7 @@ export function Footer({ active }: { active: number }) {
   return (
     <footer className="relative z-2 grid min-h-0 grid-cols-[auto_minmax(0,1fr)] items-center overflow-hidden border-t bg-background md:grid-cols-[auto_1fr_auto]">
       <div className="flex h-full items-center gap-2.5 border-r px-6.5">
-        <span className="block h-[1em] overflow-hidden font-mono text-counter leading-none font-medium text-primary">
+        <span className="block h-[1em] overflow-hidden font-mono text-counter leading-none font-medium text-primary-ink">
           {/* keyed so the numeral rolls in on every page change */}
           <motion.span key={active} className="block" {...roll}>
             {pad(active + 1)}
@@ -37,7 +37,7 @@ export function Footer({ active }: { active: number }) {
         </motion.div>
       </div>
 
-      <div className="hidden h-full items-center gap-4 border-l px-5.5 font-mono text-label tracking-widest whitespace-nowrap text-faint uppercase md:flex">
+      <div className="hidden h-full items-center gap-4 border-l px-5.5 font-mono text-label tracking-widest whitespace-nowrap text-muted-foreground uppercase md:flex">
         <span>← → move</span>
         <span>1–{PAGES.length} jump</span>
         <span>T theme</span>

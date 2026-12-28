@@ -1,11 +1,24 @@
 import { motion } from "motion/react";
 import type * as React from "react";
-import { Link } from "react-router";
+import { Link, type LinkProps } from "react-router";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import type { Intent } from "@/helpers/location.helper";
 import { fade, maskUp, wipe } from "@/helpers/motion.helper";
-import type { LinkTarget } from "@/helpers/navigation.helper";
+import { useCurrentLocation } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
+
+/**
+ * A real link for a move from the current Location: its address and its push / replace come
+ * from `move()`, the same as the keyboard's, so cmd-click opens the same place in a new tab.
+ */
+export function MoveLink({
+  intent,
+  ...props
+}: Omit<LinkProps, "to" | "replace"> & { intent: Intent }) {
+  const { linkTo } = useCurrentLocation();
+  return <Link {...linkTo(intent)} {...props} />;
+}
 
 /**
  * One full-screen view inside <main>. Desktop: a fixed frame that clips.
@@ -79,11 +92,11 @@ export function IndexTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** "← Work" */
-export function BackLink({ label, to }: { label: string; to: LinkTarget }) {
+/** "← Work": closes the Index or detail onto its Page, like Esc. */
+export function BackLink({ label }: { label: string }) {
   return (
-    <Link
-      {...to}
+    <MoveLink
+      intent={{ type: "close" }}
       className={buttonVariants({
         variant: "ghost",
         size: "none",
@@ -91,7 +104,7 @@ export function BackLink({ label, to }: { label: string; to: LinkTarget }) {
       })}>
       <span aria-hidden="true">←</span>
       <span>{label}</span>
-    </Link>
+    </MoveLink>
   );
 }
 
@@ -101,45 +114,40 @@ export function BackLink({ label, to }: { label: string; to: LinkTarget }) {
  */
 export function DetailBar({
   back,
-  backTo,
   href,
   linkLabel,
   shortLabel,
-  position,
-  stepTo
+  position
 }: {
   back: string;
-  backTo: LinkTarget;
   href: string;
   linkLabel: string;
   shortLabel: string;
   position: string;
-  /** Where Prev (-1) and Next (1) lead. */
-  stepTo: (d: 1 | -1) => LinkTarget;
 }) {
   const step = buttonVariants({ variant: "outline" });
   return (
     <motion.div
       {...fade()}
       className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 sm:flex-nowrap">
-      <BackLink label={back} to={backTo} />
-      <div className="flex w-full items-center justify-between gap-3.5 font-mono text-eyebrow tracking-label whitespace-nowrap text-faint uppercase sm:w-auto">
+      <BackLink label={back} />
+      <div className="flex w-full items-center justify-between gap-3.5 font-mono text-eyebrow tracking-label whitespace-nowrap text-muted-foreground uppercase sm:w-auto">
         <a
           href={href}
           target={href.startsWith("http") ? "_blank" : undefined}
           rel="noreferrer"
-          className="tracking-label-wide text-primary transition-colors duration-300 hover:text-foreground pointer-coarse:hit-area">
+          className="tracking-label-wide text-primary-ink transition-colors duration-300 hover:text-foreground pointer-coarse:hit-area">
           <span className="sm:hidden">{shortLabel}</span>
           <span className="hidden sm:inline">{linkLabel}</span> ↗
         </a>
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <span>{position}</span>
-          <Link {...stepTo(-1)} className={step}>
+          <MoveLink intent={{ type: "step", by: -1 }} className={step}>
             Prev
-          </Link>
-          <Link {...stepTo(1)} className={step}>
+          </MoveLink>
+          <MoveLink intent={{ type: "step", by: 1 }} className={step}>
             Next
-          </Link>
+          </MoveLink>
         </div>
       </div>
     </motion.div>

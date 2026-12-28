@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { GUTTER, PAD_Y_STATEMENT, Rule, Screen } from "@/components/primitives";
 import { ABOUT } from "@/helpers/content.helper";
-import { fade, rise } from "@/helpers/motion.helper";
+import { rise } from "@/helpers/motion.helper";
 import { cn } from "@/lib/utils";
 
 export function AboutPage() {
@@ -13,11 +13,8 @@ export function AboutPage() {
         GUTTER,
         PAD_Y_STATEMENT
       )}>
-      <motion.div {...fade()} className="mono-eyebrow">
-        {ABOUT.eyebrow}
-      </motion.div>
       <motion.p
-        {...rise(0.06)}
+        {...rise()}
         className="max-w-[20ch] text-page-title leading-none font-semibold tracking-display text-balance"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: build-time HTML from our own src/content Markdown
         dangerouslySetInnerHTML={{ __html: ABOUT.statementHtml }}

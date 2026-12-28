@@ -1,20 +1,17 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router";
+import { MoveLink } from "@/components/primitives";
 import { Button } from "@/components/ui/button";
 import { pad, SITE } from "@/helpers/content.helper";
 import { PAGES } from "@/helpers/nav.helper";
-import type { LinkTarget } from "@/helpers/navigation.helper";
 import { cn } from "@/lib/utils";
 
 interface Props {
   active: number;
-  /** Where each nav item leads: the Page's main Location. */
-  pageLink: (i: number) => LinkTarget;
   theme: "dark" | "light";
   onToggleTheme: () => void;
 }
 
-export function Header({ active, pageLink, theme, onToggleTheme }: Props) {
+export function Header({ active, theme, onToggleTheme }: Props) {
   const navRef = useRef<HTMLElement>(null);
 
   // When the nav overflows (phones), keep the active item in view.
@@ -42,13 +39,13 @@ export function Header({ active, pageLink, theme, onToggleTheme }: Props) {
       <nav
         ref={navRef}
         aria-label="Pages"
-        className="no-scrollbar relative flex min-w-0 flex-1 items-stretch justify-center-safe overflow-x-auto">
+        className="no-scrollbar relative flex min-w-0 flex-1 items-stretch justify-center-safe overflow-x-auto max-md:mask-[linear-gradient(90deg,transparent,#000_14px,#000_calc(100%-14px),transparent)]">
         {PAGES.map((label, i) => {
           const isActive = i === active;
           return (
-            <Link
+            <MoveLink
               key={label}
-              {...pageLink(i)}
+              intent={{ type: "jump", page: i }}
               aria-current={isActive ? "page" : undefined}
               aria-label={label}
               className="group flex shrink-0 items-center justify-center gap-1.25 px-1.25 whitespace-nowrap sm:gap-1.75 sm:px-[clamp(7px,1vw,16px)] md:min-w-0 md:shrink">
@@ -69,20 +66,20 @@ export function Header({ active, pageLink, theme, onToggleTheme }: Props) {
                   <span
                     className={cn(
                       "h-roll leading-roll",
-                      isActive ? "text-primary" : "text-muted-foreground"
+                      isActive ? "text-primary-ink" : "text-muted-foreground"
                     )}>
                     {label}
                   </span>
                   <span
                     className={cn(
                       "h-roll leading-roll",
-                      isActive ? "text-primary" : "text-foreground"
+                      isActive ? "text-primary-ink" : "text-foreground"
                     )}>
                     {label}
                   </span>
                 </span>
               </span>
-            </Link>
+            </MoveLink>
           );
         })}
       </nav>
