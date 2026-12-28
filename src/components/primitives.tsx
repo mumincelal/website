@@ -57,7 +57,11 @@ export function Rule({
   );
 }
 
-/** Display type that rises out of a clipped line box. */
+/**
+ * Display type that rises out of a clipped line box. The padding keeps descenders and the last
+ * glyph inside the clip; the negative margins take that room back out of the layout. The bottom
+ * padding sits on the moving span so that `maskUp`, a percentage of its height, still hides it fully.
+ */
 export function MaskLine({
   children,
   delay,
@@ -68,8 +72,12 @@ export function MaskLine({
   className?: string;
 }) {
   return (
-    <span className={cn("block overflow-hidden pb-[0.06em]", className)}>
-      <motion.span className="block" {...maskUp(delay)}>
+    <span
+      className={cn(
+        "-mr-[0.08em] -mb-[0.16em] block overflow-hidden pr-[0.08em]",
+        className
+      )}>
+      <motion.span className="block pb-[0.22em]" {...maskUp(delay)}>
         {children}
       </motion.span>
     </span>

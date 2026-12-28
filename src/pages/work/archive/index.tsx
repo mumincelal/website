@@ -50,7 +50,7 @@ export function ArchivePage() {
               <span className="font-mono text-label tracking-label text-primary-ink">
                 {a.year}
               </span>
-              <span className="truncate text-[clamp(15px,2.4vh,30px)] leading-[1.02] font-extrabold tracking-[-0.035em] text-foreground">
+              <span className="-mb-[0.2em] truncate pb-[0.2em] text-[clamp(15px,2.4vh,30px)] leading-[1.02] font-extrabold tracking-[-0.035em] text-foreground">
                 {a.title}
               </span>
               <span className="hidden truncate text-meta text-muted-foreground sm:block">

@@ -27,13 +27,23 @@ export function Header({ active, theme, onToggleTheme }: Props) {
 
   return (
     <header className="relative z-2 flex items-stretch justify-between gap-2.5 px-4 sm:gap-[clamp(10px,1.6vw,26px)] sm:px-5.5">
-      <div className="flex shrink-0 flex-col justify-center gap-0.5">
-        <span className="text-emphasis leading-compact font-extrabold tracking-subtle">
-          {SITE.name}
-        </span>
-        <span className="hidden font-mono text-micro leading-compact tracking-label text-muted-foreground uppercase sm:block">
-          {SITE.role}
-        </span>
+      <div className="flex shrink-0 items-center gap-2.5">
+        {/* Decorative: the name beside it already says who this is. */}
+        <img
+          src="/portrait.webp"
+          alt=""
+          width={36}
+          height={36}
+          className="size-8 sm:size-9"
+        />
+        <div className="flex flex-col justify-center gap-0.5">
+          <span className="text-emphasis leading-compact font-extrabold tracking-subtle">
+            {SITE.name}
+          </span>
+          <span className="hidden font-mono text-micro leading-compact tracking-label text-muted-foreground uppercase sm:block">
+            {SITE.role}
+          </span>
+        </div>
       </div>
 
       <nav

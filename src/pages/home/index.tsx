@@ -25,7 +25,7 @@ export function HomePage() {
           <MaskLine
             key={line}
             delay={0.06 + i * 0.11}
-            className={cn("pb-[0.04em]", i > 0 && "text-faint")}>
+            className={cn("-mb-[0.18em]", i > 0 && "text-faint")}>
             {line}
           </MaskLine>
         ))}

@@ -23,7 +23,7 @@ import { CaseStudyPage } from "@/pages/work/case-study";
 
 type Theme = "dark" | "light";
 
-const INTRO_KEY = "nk-intro";
+const INTRO_KEY = "mc-intro";
 
 /** The overture plays once per browser session so it never taxes navigation. */
 function shouldPlayIntro(): boolean {

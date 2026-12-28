@@ -89,7 +89,7 @@ export function OpenSourcePage() {
               </span>
             </span>
             <span className="relative flex min-w-0 flex-col gap-[clamp(6px,1vh,13px)]">
-              <span className="truncate font-mono text-[clamp(18px,5vw,26px)] leading-title font-bold tracking-title text-foreground md:text-[min(1.9vw,clamp(15px,3.4vh,34px))]">
+              <span className="-mb-[0.2em] truncate pb-[0.2em] font-mono text-[clamp(18px,5vw,26px)] leading-title font-bold tracking-title text-foreground md:text-[min(1.9vw,clamp(15px,3.4vh,34px))]">
                 {r.name}
               </span>
               {/* Always two lines tall, so titles and descriptions align across cards. */}
