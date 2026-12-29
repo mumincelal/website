@@ -15,7 +15,7 @@ import {
   type Location,
   mainOf
 } from "./src/helpers/location.helper.ts";
-import { PAGE_SLUGS, PAGES } from "./src/helpers/nav.helper.ts";
+import { type LegalSlug, PAGE_SLUGS, PAGES } from "./src/helpers/nav.helper.ts";
 
 /*
  * Vite config (at the bottom) plus the site's three build-time plugins, all in one file:
@@ -34,22 +34,25 @@ const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 interface ParsedMarkdown<T = Record<string, unknown>> {
   /** YAML front matter. */
   data: T;
-  /** Body rendered as inline Markdown (HTML). */
+  /** Body rendered as inline Markdown (HTML), or as full Markdown for a Legal document. */
   html: string;
   /** Body with Markdown syntax stripped. */
   text: string;
 }
 
-/** Splits a content file into front matter and body, rendering the body as inline Markdown. */
+/** Legal documents have headings and lists; every other body is a single paragraph. */
+const isLegalFile = (file: string) => /[\\/]content[\\/]legal[\\/]/.test(file);
+
+/** Splits a content file into front matter and body, rendering the body as inline or full Markdown. */
 function parseMarkdown<T = Record<string, unknown>>(
-  src: string
+  src: string,
+  file: string
 ): ParsedMarkdown<T> {
   const m = FRONT_MATTER.exec(src);
   const data = (m ? (parseYaml(m[1]) ?? {}) : {}) as T;
   const body = (m ? m[2] : src).trim();
-  const html = body
-    ? (marked.parseInline(body, { async: false }) as string)
-    : "";
+  const render = isLegalFile(file) ? marked.parse : marked.parseInline;
+  const html = body ? (render(body, { async: false }) as string) : "";
   const text = body
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[*_`~]+/g, "")
@@ -70,7 +73,7 @@ function markdownContent(): Plugin {
         return null;
       }
       return {
-        code: `export default ${JSON.stringify(parseMarkdown(src))};`,
+        code: `export default ${JSON.stringify(parseMarkdown(src, id))};`,
         map: null
       };
     }
@@ -141,6 +144,14 @@ interface SiteContent {
     points: string[];
     summary: string;
   }[];
+  legal: Record<LegalSlug, LegalContent>;
+}
+
+interface LegalContent {
+  title: string;
+  description: string;
+  updated: string;
+  html: string;
 }
 
 /** A zero count is left out rather than shown. */
@@ -151,8 +162,10 @@ const slugOf = (file: string) =>
 
 function loadContent(root: string): SiteContent {
   const dir = path.join(root, "src", "content");
-  const read = <T>(file: string) =>
-    parseMarkdown<T>(fs.readFileSync(path.join(dir, file), "utf8"));
+  const read = <T>(name: string) => {
+    const file = path.join(dir, name);
+    return parseMarkdown<T>(fs.readFileSync(file, "utf8"), file);
+  };
   const list = (sub: string) =>
     fs
       .readdirSync(path.join(dir, sub))
@@ -173,6 +186,7 @@ function loadContent(root: string): SiteContent {
         | "archive"
         | "caseStudies"
         | "packages"
+        | "legal"
       >
     >("site.md");
   const about = read<{ columns: SiteContent["about"]["columns"] }>("about.md");
@@ -185,6 +199,12 @@ function loadContent(root: string): SiteContent {
     year: e.year === undefined ? undefined : String(e.year)
   }));
   const caseStudies = list("case-studies");
+  const legal = (slug: LegalSlug): LegalContent => {
+    const { data, html } = read<Omit<LegalContent, "html">>(
+      path.join("legal", `${slug}.md`)
+    );
+    return { ...data, html };
+  };
 
   // The Archive owns every Project, so the build fails when a case study and its row disagree.
   const rowFor = linkCaseStudies(
@@ -221,7 +241,8 @@ function loadContent(root: string): SiteContent {
         url: String(d.url ?? "#"),
         summary: doc.text
       } as SiteContent["packages"][number];
-    })
+    }),
+    legal: { privacy: legal("privacy"), terms: legal("terms") }
   };
 }
 
@@ -238,7 +259,9 @@ function loadContent(root: string): SiteContent {
  *               answer engines that don't run JavaScript still read every page. React replaces
  *               it on load; a one-line head script hides it first, so visitors never see it.
  *  <path>/index.html  one copy per page (every Location in `documents()`), with that page's own
- *               title, description, canonical and social tags; the rest is identical. Build only.
+ *               title, description, canonical and social tags; the rest is identical, except that
+ *               a Legal document's static HTML is its own text, for store checks that don't run
+ *               JavaScript. Build only.
  *  404.html     Home's copy marked noindex, served by the web server for unknown paths.
  *  sitemap.xml, robots.txt (AI crawlers explicitly allowed), llms.txt, llms-full.txt,
  *  site.webmanifest — emitted into build/ and served by the dev server.
@@ -319,7 +342,7 @@ function headTags(c: SiteContent, today: string) {
   const { base, abs, caseStudy, pkg } = urlsFor(c);
   const { seo } = c;
   const image = `${base}/og-image.png`;
-  const imageAlt = `${c.name} — ${c.home.headline.join(" ")}`;
+  const imageAlt = c.home.headline.join(" ");
   const [first, ...rest] = c.name.split(" ");
   const sameAs = c.contact.links.map((l) => l.href).filter(isWeb);
   const personId = `${base}/#person`;
@@ -438,7 +461,7 @@ function headTags(c: SiteContent, today: string) {
 
     <!-- Icons -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="icon" href="/icon-192.webp" sizes="192x192" type="image/webp" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
@@ -477,6 +500,42 @@ ${jsonLd}
 
 /* ---------------------------------------------------- static fallback */
 
+/** The static HTML around a page's <main>: styles, name and nav. */
+function staticShell(c: SiteContent, main: string) {
+  const { rel } = urlsFor(c);
+  return `
+    <div id="seo-static">
+      <style>
+        #seo-static{height:100%;overflow:auto;background:#fafafa;color:#3f403d;font:16px/1.6 "Bricolage Grotesque Variable",system-ui,sans-serif}
+        #seo-static>*{max-width:760px;margin-inline:auto;padding-inline:24px}
+        #seo-static h1,#seo-static h2,#seo-static h3{color:#0f0f0f;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:1.6em 0 .5em}
+        #seo-static h1{font-size:44px;margin-top:.8em}#seo-static h2{font-size:30px}#seo-static h3{font-size:21px;margin-top:1.2em}
+        #seo-static main{padding-bottom:64px}#seo-static ul,#seo-static ol{padding-left:1.2em;list-style:disc}#seo-static ol{list-style:decimal}
+        #seo-static li{margin:.2em 0}#seo-static p{margin:.5em 0}#seo-static code{font-family:"JetBrains Mono Variable",monospace;font-size:.9em}
+        #seo-static a{color:#b54f08}
+        #seo-static nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding-block:24px}
+      </style>
+      <header>
+        <p><strong>${esc(c.name)}</strong> — ${esc(c.role)}</p>
+        <nav aria-label="Pages">
+          ${PAGES.map((label, i) => `<a href="${esc(rel(mainOf(PAGE_SLUGS[i])))}">${label}</a>`).join("")}
+        </nav>
+      </header>
+      <main>${main}
+      </main>
+    </div>`;
+}
+
+/** A Legal document as static HTML, in place of the site-wide body. */
+const legalBody = (c: SiteContent, { title, updated, html }: LegalContent) =>
+  staticShell(
+    c,
+    `
+        <h1>${esc(title)}</h1>
+        <p>Updated ${esc(updated)}</p>
+        ${html}`
+  );
+
 function staticBody(c: SiteContent) {
   const { rel, caseStudy, pkg } = urlsFor(c);
   const li = (s: string) => `<li>${s}</li>`;
@@ -511,25 +570,9 @@ function staticBody(c: SiteContent) {
     )
     .join("");
 
-  return `
-    <div id="seo-static">
-      <style>
-        #seo-static{height:100%;overflow:auto;background:#fafafa;color:#3f403d;font:16px/1.6 "Bricolage Grotesque Variable",system-ui,sans-serif}
-        #seo-static>*{max-width:760px;margin-inline:auto;padding-inline:24px}
-        #seo-static h1,#seo-static h2,#seo-static h3{color:#0f0f0f;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:1.6em 0 .5em}
-        #seo-static h1{font-size:44px;margin-top:.8em}#seo-static h2{font-size:30px}#seo-static h3{font-size:21px;margin-top:1.2em}
-        #seo-static main{padding-bottom:64px}#seo-static ul,#seo-static ol{padding-left:1.2em;list-style:disc}#seo-static ol{list-style:decimal}
-        #seo-static li{margin:.2em 0}#seo-static p{margin:.5em 0}#seo-static code{font-family:"JetBrains Mono Variable",monospace;font-size:.9em}
-        #seo-static a{color:#b54f08}
-        #seo-static nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding-block:24px}
-      </style>
-      <header>
-        <p><strong>${esc(c.name)}</strong> — ${esc(c.role)}</p>
-        <nav aria-label="Pages">
-          ${PAGES.map((label, i) => `<a href="${esc(rel(mainOf(PAGE_SLUGS[i])))}">${label}</a>`).join("")}
-        </nav>
-      </header>
-      <main>
+  return staticShell(
+    c,
+    `
         <h1>${esc(c.home.headline.join(" "))}</h1>
         <p>${esc(c.intro)}</p>
         <ul>${c.home.facts
@@ -560,9 +603,8 @@ function staticBody(c: SiteContent) {
             .filter((l) => isWeb(l.href))
             .map((l) => li(`<a href="${esc(l.href)}">${esc(l.label)}</a>`))
             .join("")}</ul>
-        </section>
-      </main>
-    </div>`;
+        </section>`
+  );
 }
 
 /* ------------------------------------------------------ generated files */
@@ -577,7 +619,8 @@ const PRIORITY: Record<Location["kind"], number> = {
   openSource: 0.7,
   packageDetail: 0.6,
   packageIndex: 0.5,
-  contact: 0.6
+  contact: 0.6,
+  legal: 0.3
 };
 
 /** One entry per built page, so the sitemap and the files on disk never disagree. */
@@ -735,12 +778,12 @@ function manifest(c: SiteContent) {
       background_color: "#FAFAFA",
       theme_color: "#FAFAFA",
       icons: [
-        { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-        { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+        { src: "/icon-192.webp", sizes: "192x192", type: "image/webp" },
+        { src: "/icon-512.webp", sizes: "512x512", type: "image/webp" },
         {
-          src: "/icon-maskable-512.png",
+          src: "/icon-maskable-512.webp",
           sizes: "512x512",
-          type: "image/png",
+          type: "image/webp",
           purpose: "maskable"
         }
       ]
@@ -808,18 +851,26 @@ function seo(): Plugin {
       if (!html.includes(home)) {
         throw new Error("seo: index.html lost Home's page tags");
       }
-      const write = (file: string, tags: string) => {
+      const body = staticBody(c);
+      if (!html.includes(body)) {
+        throw new Error("seo: index.html lost the static body");
+      }
+      const write = (file: string, tags: string, main = body) => {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         // A function replacer, so a "$" in the content is never read as a pattern.
         fs.writeFileSync(
           file,
-          html.replace(home, () => tags)
+          html.replace(home, () => tags).replace(body, () => main)
         );
       };
       const nav = createNavigation(c);
       for (const l of nav.documents()) {
         if (l.kind !== "home") {
-          write(path.join(dir, nav.href(l), "index.html"), pageTags(c, l));
+          write(
+            path.join(dir, nav.href(l), "index.html"),
+            pageTags(c, l),
+            l.kind === "legal" ? legalBody(c, c.legal[l.document]) : undefined
+          );
         }
       }
       write(

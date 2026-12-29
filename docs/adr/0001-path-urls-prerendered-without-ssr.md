@@ -11,5 +11,6 @@ Every Location has a path (`/work/harbor`, `/open-source/all`). The pure Locatio
 
 ## Consequences
 
+- A Legal document (`/privacy`, `/terms`) is the one exception to the site-wide fallback body: its file carries its own text, because app-store checks may not run JavaScript.
 - `all` is the Index's path segment, so no Case study or Package may use it as a slug. Creating the navigation throws, and the build fails.
 - Links (`MoveLink`) take an intent rather than an address, and ask `move()` where it leads from the current Location. A link and its keyboard shortcut can't disagree.

@@ -1,5 +1,6 @@
 // Relative import: vite.config.ts loads this file in Node, where the `@/` alias doesn't exist.
 import type { Location } from "./location.helper.ts";
+import type { LegalSlug } from "./nav.helper.ts";
 
 /**
  * The content a page's head is written from. The app (meta.helper.ts) and the build
@@ -16,6 +17,7 @@ export interface HeadContent {
   /** The About columns' paragraphs. */
   about: readonly string[];
   experience: readonly { title: string; when: string }[];
+  legal: Readonly<Record<LegalSlug, { title: string; description: string }>>;
 }
 
 export interface Head {
@@ -73,6 +75,10 @@ export function headFor(l: Location, c: HeadContent): Head {
         title: titled("Contact"),
         description: `Get in touch with ${c.name}: ${c.email}.`
       };
+    case "legal": {
+      const d = c.legal[l.document];
+      return { title: titled(d.title), description: d.description };
+    }
     case "home":
       return { title: c.seo.title, description: c.seo.description };
   }

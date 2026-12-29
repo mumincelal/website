@@ -39,12 +39,19 @@ Every Location (the Page plus whatever is open inside it) has its own path. `src
 | `/open-source`                        | Open source                     |
 | `/open-source/all`                    | All packages                    |
 | `/open-source/ngx-org-chart`          | Package detail                  |
+| `/privacy` · `/terms`                 | Legal documents for the apps    |
 
 Slugs are the content file names without their number prefix (`03-innova-website.md` → `innova-website`). `all` is reserved for the two indexes, so the build fails if a case study or package uses it. Default values are left out of the URL. Unknown values fall back to the page's main screen, and `shot` is limited to the screenshots that exist. The old `?page=…` addresses are not translated: they open Home. Whatever address a visitor lands on is rewritten in place to the canonical address of what it shows (`/work/missing` → `/work`, `?shot=9` → the last screenshot, a trailing slash dropped), so the address bar never shows a dead link. Changing page or opening and closing a detail view adds a history entry. Moving the carousel or switching screenshot tabs replaces the current entry instead. The theme is a preference, not a page, so it stays out of the URL.
 
+### Legal documents
+
+`/privacy` and `/terms` are the addresses to give the App Store, Google Play and the apps themselves. They sit outside the header nav, so nothing on the other pages links to them, but they are in `sitemap.xml`. They open without the intro, scroll at every screen size, and leave the arrow keys to the browser; `Esc` goes to Home.
+
+The privacy policy states the defaults for every app, then what each app does, then what this site does. **When an app or the site changes how it stores or sends data, or a new app is released, update `src/content/legal/` and the `updated` date.**
+
 ### Serving
 
-The build prerenders one HTML file per page: `build/index.html`, then `build/<path>/index.html` for each Page, case study, package and the two indexes (the same list as `sitemap.xml`). Each file carries that page's own title, description, canonical and social tags, written by `src/helpers/head.helper.ts`, the same module the app uses to update the tab as the visitor moves. The JSON-LD graph and the static fallback body are site-wide and identical in every file. React doesn't render on the server. `build/404.html` is Home's copy marked `noindex`.
+The build prerenders one HTML file per page: `build/index.html`, then `build/<path>/index.html` for each Page, case study, package, the two indexes and the legal documents (the same list as `sitemap.xml`). Each file carries that page's own title, description, canonical and social tags, written by `src/helpers/head.helper.ts`, the same module the app uses to update the tab as the visitor moves. The JSON-LD graph and the static fallback body are site-wide and identical in every file, except that a legal document's fallback body is its own text, so a store check that doesn't run JavaScript still finds it. React doesn't render on the server. `build/404.html` is Home's copy marked `noindex`.
 
 The site runs on a VPS behind nginx. [`deploy/nginx.conf`](deploy/nginx.conf) serves `build/`:
 
@@ -58,16 +65,17 @@ Below 860px, screens stop being fixed frames and scroll their own content. The c
 
 ## Editing content
 
-Each file is YAML front matter plus an optional body. The body is a paragraph rendered as inline Markdown, so **bold**, _italic_ and [links](#) work. The files are parsed at build time by a small Vite plugin in `vite.config.ts`, so no Markdown or YAML parser ships to the browser.
+Each file is YAML front matter plus an optional body. The body is a paragraph rendered as inline Markdown, so **bold**, _italic_ and [links](#) work. The legal documents are the exception: their body is full Markdown, with headings and lists. The files are parsed at build time by a small Vite plugin in `vite.config.ts`, so no Markdown or YAML parser ships to the browser.
 
-| File                                  | Drives                                                                                                     |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `src/content/site.md`                 | Name, role, email, the Home page (body = intro paragraph), footer marquee, Contact links                   |
-| `src/content/about.md`                | About page (body = the large statement)                                                                    |
-| `src/content/experience.md`           | Experience: one row per role                                                                               |
-| `src/content/archive.md`              | Every project: title, year and kind. "All works" index. Set `case: <slug>` to link a row to its case study |
-| `src/content/case-studies/NN-slug.md` | One carousel slide and case study per file (body = summary)                                                |
-| `src/content/packages/NN-slug.md`     | One open-source card and detail page per file (body = summary)                                             |
+| File                                   | Drives                                                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `src/content/site.md`                  | Name, role, email, the Home page (body = intro paragraph), footer marquee, Contact links                   |
+| `src/content/about.md`                 | About page (body = the large statement)                                                                    |
+| `src/content/experience.md`            | Experience: one row per role                                                                               |
+| `src/content/archive.md`               | Every project: title, year and kind. "All works" index. Set `case: <slug>` to link a row to its case study |
+| `src/content/case-studies/NN-slug.md`  | One carousel slide and case study per file (body = summary)                                                |
+| `src/content/packages/NN-slug.md`      | One open-source card and detail page per file (body = summary)                                             |
+| `src/content/legal/{privacy,terms}.md` | Legal documents for the mobile apps (body = the full text)                                                 |
 
 The numeric filename prefix sets the order. The slug is the filename without it, so `03-cadence.md` has the slug `cadence`.
 
@@ -97,6 +105,7 @@ src/
       packages/           05 All packages index
       package/            05 Package detail
     contact/              06 Contact
+    legal/                Privacy policy and terms, outside the page order
   components/             Shared pieces: header, footer, curtain, texture, primitives
     ui/                   shadcn components on Base UI: button, card, tabs, separator
   styles/globals.css      Tailwind entry: theme tokens, motion travel variables, custom utilities

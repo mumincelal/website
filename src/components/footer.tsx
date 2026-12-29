@@ -13,7 +13,8 @@ export function Footer({ active }: { active: number }) {
         <span className="block h-[1em] overflow-hidden font-mono text-counter leading-none font-medium text-primary-ink">
           {/* keyed so the numeral rolls in on every page change */}
           <motion.span key={active} className="block" {...roll}>
-            {pad(active + 1)}
+            {/* A Legal document belongs to no Page, so it has no number. */}
+            {active < 0 ? "—" : pad(active + 1)}
           </motion.span>
         </span>
         <span className="font-mono text-label tracking-label text-faint uppercase">

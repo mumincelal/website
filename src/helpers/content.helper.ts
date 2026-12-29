@@ -3,13 +3,15 @@
  * The `markdown-content` plugin in vite.config.ts parses each file at build time
  * into { data, html, text }: front matter carries structured fields, and the body
  * is the main paragraph (inline Markdown, so **bold**, _italic_ and [links](…) work).
+ * Files in /src/content/legal are whole documents, so their body is full Markdown.
  */
 
 import { type ArchiveRow, linkCaseStudies } from "@/helpers/archive.helper";
+import type { LegalSlug } from "@/helpers/nav.helper";
 
 interface RawDoc {
   data: unknown;
-  /** Body rendered as inline HTML. */
+  /** Body rendered as inline HTML; as block HTML for a Legal document. */
   html: string;
   /** Body with Markdown syntax stripped, for truncation and labels. */
   text: string;
@@ -53,6 +55,11 @@ const caseStudyFiles = import.meta.glob<RawDoc>(
   }
 );
 const packageFiles = import.meta.glob<RawDoc>("../content/packages/*.md", {
+  import: "default",
+  eager: true
+});
+
+const legalFiles = import.meta.glob<RawDoc>("../content/legal/*.md", {
   import: "default",
   eager: true
 });
@@ -129,6 +136,14 @@ export interface Package {
   summaryText: string;
 }
 
+/** The privacy policy or terms of the mobile apps. */
+export interface LegalDocument {
+  title: string;
+  description: string;
+  updated: string;
+  html: string;
+}
+
 /* ---------- Parsed content ---------- */
 
 const siteDoc = parseDoc<Omit<Site, "introHtml">>(single(pages, "site"));
@@ -201,6 +216,16 @@ export const PACKAGES: Package[] = collection(packageFiles).map(
     };
   }
 );
+
+const legalDocument = (slug: LegalSlug): LegalDocument => {
+  const d = parseDoc<Omit<LegalDocument, "html">>(single(legalFiles, slug));
+  return { ...d.data, html: d.html };
+};
+
+export const LEGAL: Record<LegalSlug, LegalDocument> = {
+  privacy: legalDocument("privacy"),
+  terms: legalDocument("terms")
+};
 
 /** "01", "02", … */
 export const pad = (n: number) => String(n).padStart(2, "0");

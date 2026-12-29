@@ -7,6 +7,7 @@ import { keyIntent, type Location, pageOf } from "@/helpers/location.helper";
 import { useDocumentMeta } from "@/helpers/meta.helper";
 import {
   type Go,
+  NAVIGATION,
   useCanonicalUrl,
   useCurrentLocation
 } from "@/helpers/navigation.helper";
@@ -14,6 +15,7 @@ import { AboutPage } from "@/pages/about";
 import { ContactPage } from "@/pages/contact";
 import { ExperiencePage } from "@/pages/experience";
 import { HomePage } from "@/pages/home";
+import { LegalPage } from "@/pages/legal";
 import { OpenSourcePage } from "@/pages/open-source";
 import { PackageDetailPage } from "@/pages/open-source/package";
 import { PackageIndexPage } from "@/pages/open-source/packages";
@@ -44,7 +46,10 @@ export function App() {
   useDocumentMeta(location);
   const [theme, setTheme] = useState<Theme>("light");
   const [dir, setDir] = useState<1 | -1>(1);
-  const [intro, setIntro] = useState(shouldPlayIntro);
+  const [intro, setIntro] = useState(
+    // The app stores link straight to the Legal documents, so those open without the overture.
+    () => location.kind !== "legal" && shouldPlayIntro()
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -67,7 +72,8 @@ export function App() {
         return toggleTheme();
       }
       const intent = keyIntent(e.key);
-      if (!intent) {
+      // A key that leads nowhere from here keeps its browser meaning: arrows scroll a Legal document.
+      if (!intent || !NAVIGATION.move(location, intent)) {
         return;
       }
       const arrow = intent.type === "step" || intent.type === "stepPage";
@@ -89,7 +95,7 @@ export function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, toggleTheme]);
+  }, [location, go, toggleTheme]);
 
   const active = pageOf(location);
 
@@ -161,5 +167,7 @@ function LocationView({
       return <PackageDetailPage index={location.package} />;
     case "contact":
       return <ContactPage />;
+    case "legal":
+      return <LegalPage document={location.document} />;
   }
 }

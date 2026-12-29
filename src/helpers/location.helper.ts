@@ -1,9 +1,9 @@
 // Relative import: vite.config.ts loads this file in Node, where the `@/` alias doesn't exist.
-import { PAGE_SLUGS } from "./nav.helper.ts";
+import { LEGAL_SLUGS, type LegalSlug, PAGE_SLUGS } from "./nav.helper.ts";
 
 /**
  * Where the visitor is (GLOSSARY.md): one Page, plus at most one Index, Case study or Package
- * detail open inside it. The URL is the source of truth, and this module is the only place that
+ * detail open inside it, or a Legal document, which belongs to no Page. The URL is the source of truth, and this module is the only place that
  * reads it, writes it and decides where each move goes. Pure: no React, no DOM, no content import,
  * so the app (navigation.helper.ts) and the build (vite.config.ts) share it.
  *
@@ -13,6 +13,7 @@ import { PAGE_SLUGS } from "./nav.helper.ts";
  *   /work/harbor?shot=2        Harbor case study, screenshot 02
  *   /open-source/all           Package index
  *   /open-source/pg-outbox     Package detail
+ *   /privacy                   Legal document
  *
  * Unknown values fall back to the Page's main Location; defaults are left out of the URL.
  */
@@ -27,7 +28,8 @@ export type Location =
   | { kind: "caseStudy"; caseStudy: number; shot: number }
   | { kind: "openSource" }
   | { kind: "packageIndex" }
-  | { kind: "packageDetail"; package: number };
+  | { kind: "packageDetail"; package: number }
+  | { kind: "legal"; document: LegalSlug };
 
 export type Intent =
   /** Header nav and the number keys: a Page's main Location. */
@@ -42,7 +44,8 @@ export type Intent =
   | { type: "showShot"; shot: number }
   | { type: "openPackageIndex" }
   | { type: "openPackage"; package: number }
-  /** Esc: a Case study or the Archive closes to the Carousel; a Package detail or index to Open source. */
+  | { type: "openLegal"; document: LegalSlug }
+  /** Esc: a Case study or the Archive closes to the Carousel; a Package detail or index to Open source; a Legal document to Home. */
   | { type: "close" };
 
 /**
@@ -68,7 +71,8 @@ const PATHS = {
   openSource: "/open-source",
   packageIndex: `/open-source/${INDEX_SLUG}`,
   packageDetail: "/open-source/:slug",
-  contact: "/contact"
+  contact: "/contact",
+  legal: "/:slug"
 } as const satisfies Record<Location["kind"], string>;
 
 export interface Catalogue {
@@ -78,7 +82,7 @@ export interface Catalogue {
 
 const wrap = (i: number, n: number) => (i + n) % n;
 
-const pageSlugOf = (l: Location): PageSlug => {
+const pageSlugOf = (l: Location): PageSlug | null => {
   switch (l.kind) {
     case "carousel":
     case "archive":
@@ -88,13 +92,18 @@ const pageSlugOf = (l: Location): PageSlug => {
     case "packageIndex":
     case "packageDetail":
       return "open-source";
+    case "legal":
+      return null;
     default:
       return l.kind;
   }
 };
 
-/** Position of the Location's Page in the header nav. */
-export const pageOf = (l: Location) => PAGE_SLUGS.indexOf(pageSlugOf(l));
+/** Position of the Location's Page in the header nav; -1 for a Legal document, which has none. */
+export const pageOf = (l: Location) => {
+  const slug = pageSlugOf(l);
+  return slug ? PAGE_SLUGS.indexOf(slug) : -1;
+};
 
 /** A Page's main Location: the Carousel at its first slide for Work, the cards for Open source. */
 export const mainOf = (page: PageSlug): Location => {
@@ -165,6 +174,10 @@ export function createNavigation({ caseStudies, packages }: Catalogue) {
     const [segment = "home", item, ...rest] = pathname
       .split("/")
       .filter(Boolean);
+    const document = LEGAL_SLUGS.find((d) => d === segment);
+    if (document) {
+      return { kind: "legal", document };
+    }
     const page = PAGE_SLUGS.find((p) => p === segment) ?? "home";
     // Anything past the Page and its item belongs to no Location.
     if (rest.length > 0) {
@@ -218,6 +231,8 @@ export function createNavigation({ caseStudies, packages }: Catalogue) {
       }
       case "packageDetail":
         return PATHS.packageDetail.replace(":slug", packageSlugs[l.package]);
+      case "legal":
+        return PATHS.legal.replace(":slug", l.document);
       default:
         return PATHS[l.kind];
     }
@@ -232,6 +247,14 @@ export function createNavigation({ caseStudies, packages }: Catalogue) {
     });
     const stepPage = (by: number) =>
       push(mainOf(PAGE_SLUGS[wrap(pageOf(l) + by, PAGE_SLUGS.length)]));
+
+    // A Legal document is long text outside the Page order: the arrow keys are left to scroll it.
+    if (
+      l.kind === "legal" &&
+      (intent.type === "step" || intent.type === "stepPage")
+    ) {
+      return null;
+    }
 
     switch (intent.type) {
       case "jump":
@@ -277,6 +300,8 @@ export function createNavigation({ caseStudies, packages }: Catalogue) {
         return push({ kind: "packageIndex" });
       case "openPackage":
         return push({ kind: "packageDetail", package: intent.package });
+      case "openLegal":
+        return push({ kind: "legal", document: intent.document });
       case "close":
         switch (l.kind) {
           // Lands on the slide of the Case study that was open, wherever it was opened from.
@@ -287,6 +312,8 @@ export function createNavigation({ caseStudies, packages }: Catalogue) {
           case "packageDetail":
           case "packageIndex":
             return push({ kind: "openSource" });
+          case "legal":
+            return push({ kind: "home" });
           default:
             return null;
         }
@@ -295,11 +322,11 @@ export function createNavigation({ caseStudies, packages }: Catalogue) {
 
   /**
    * Every Location that gets its own HTML file and sitemap entry: each Page's main Location, every
-   * Case study and Package detail, and both Indexes. Carousel slides and screenshots are query
+   * Case study and Package detail, both Indexes, and the Legal documents. Carousel slides and screenshots are query
    * state on another Location's page, so they are left out.
    */
   function documents(): Location[] {
-    return PAGE_SLUGS.flatMap((page): Location[] => {
+    const pages = PAGE_SLUGS.flatMap((page): Location[] => {
       switch (page) {
         case "work":
           return [
@@ -325,6 +352,10 @@ export function createNavigation({ caseStudies, packages }: Catalogue) {
           return [mainOf(page)];
       }
     });
+    return [
+      ...pages,
+      ...LEGAL_SLUGS.map((document): Location => ({ kind: "legal", document }))
+    ];
   }
 
   return { fromUrl, href, move, documents };

@@ -38,6 +38,7 @@ The site has to show all four as one practice, not as four separate claims.
 ## Capabilities and Constraints
 
 - The domain vocabulary is binding and defined in `GLOSSARY.md`: Page, Location, Index, Carousel, Project, Case study, Archive, Kind, Tagline, Package, Package detail, Experience, Role.
+- The Legal documents (`/privacy`, `/terms`) cover the mobile apps, and the app stores link to them. The privacy policy also covers this site: no cookies, no analytics, nothing loaded from other companies. Both have to match what the apps and the site really do, and their addresses must not change.
 - All copy lives in Markdown under `src/content/`; layout code holds no copy.
 - Stack and hosting are already decided: Vite, React, TypeScript, Tailwind CSS v4, shadcn/ui on Base UI, Motion, react-router. It's served as static files by nginx on a VPS (`docs/adr/0001-path-urls-prerendered-without-ssr.md`).
 - There's a dark and light theme toggle (`T`). The OS reduce-motion setting is honoured.
@@ -55,6 +56,8 @@ The site has to show all four as one practice, not as four separate claims.
 **Not on the résumé, so left out rather than guessed:** the Projects' years and live URLs, and the client of Alter. (Syntonym, the client of both AI Projects, was confirmed separately.) Those fields are optional, and the pages skip them until they are known.
 
 **From GitHub (29 December 2026), and real:** the Packages and their star, fork, licence and activity figures. They are a snapshot, so they go stale.
+
+**From Raf's source code (30 December 2026), and real:** what the privacy policy says about Raf. Check it again whenever the app changes how it stores or sends data.
 
 **The résumé itself** is served from `public/resume.pdf`.
 

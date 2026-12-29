@@ -6,7 +6,7 @@ email: mumincelalpinar@gmail.com
 
 home:
   # The intro curtain's second line.
-  curtain: Portfolio — 2026
+  curtain: Portfolio — 2027
   headline:
     - Mümin Celal Pinar
     - makes fast, durable products
@@ -28,7 +28,7 @@ contact:
 seo:
   url: https://mumincelal.com
   title: Mümin Celal Pinar — Software Engineer
-  description: Mümin Celal Pinar is a senior software engineer in Izmir, Türkiye, building scalable back-end and front-end applications with NestJS, React and TypeScript.
+  description: Mümin Celal Pinar is a software engineer in Izmir, Türkiye, building scalable back-end and front-end applications with NestJS, React and TypeScript.
   locale: en_US
   topics:
     - Full-stack development

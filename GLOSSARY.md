@@ -15,8 +15,12 @@ The landing page, with the name, headline and quick facts.
 _Avoid_: Index (for this page)
 
 **Location**:
-Where the visitor is: one Page, plus at most one Index, Case study or Package detail open inside it.
+Where the visitor is: one Page, plus at most one Index, Case study or Package detail open inside it; or a Legal document.
 _Avoid_: Screen, view, route
+
+**Legal document**:
+The privacy policy (for the mobile apps and this site) or the terms of use (for the mobile apps), at an address the app stores link to. It sits outside the header nav. Not a Page.
+_Avoid_: Legal page, policy
 
 **Index**:
 The full list of every item a page draws from, opened from that page and closed back into it. Not a Page.

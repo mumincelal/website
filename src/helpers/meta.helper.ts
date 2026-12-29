@@ -3,6 +3,7 @@ import {
   ABOUT,
   CASE_STUDIES,
   EXPERIENCE,
+  LEGAL,
   PACKAGES,
   SITE
 } from "@/helpers/content.helper";
@@ -17,7 +18,8 @@ const HEAD: HeadContent = {
   caseStudies: CASE_STUDIES.map((s) => ({ ...s, summary: s.summaryText })),
   packages: PACKAGES.map((p) => ({ ...p, summary: p.summaryText })),
   about: ABOUT.columns.map((c) => c.text),
-  experience: EXPERIENCE
+  experience: EXPERIENCE,
+  legal: LEGAL
 };
 
 function setMeta(selector: string, attr: "content" | "href", value: string) {
