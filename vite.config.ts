@@ -499,13 +499,13 @@ function staticBody(c: SiteContent) {
   return `
     <div id="seo-static">
       <style>
-        #seo-static{height:100%;overflow:auto;background:#0f0f0f;color:#ababab;font:16px/1.6 "Bricolage Grotesque Variable",system-ui,sans-serif}
+        #seo-static{height:100%;overflow:auto;background:#fafafa;color:#3f403d;font:16px/1.6 "Bricolage Grotesque Variable",system-ui,sans-serif}
         #seo-static>*{max-width:760px;margin-inline:auto;padding-inline:24px}
-        #seo-static h1,#seo-static h2,#seo-static h3{color:#fafafa;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:1.6em 0 .5em}
+        #seo-static h1,#seo-static h2,#seo-static h3{color:#0f0f0f;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:1.6em 0 .5em}
         #seo-static h1{font-size:44px;margin-top:.8em}#seo-static h2{font-size:30px}#seo-static h3{font-size:21px;margin-top:1.2em}
         #seo-static main{padding-bottom:64px}#seo-static ul,#seo-static ol{padding-left:1.2em;list-style:disc}#seo-static ol{list-style:decimal}
         #seo-static li{margin:.2em 0}#seo-static p{margin:.5em 0}#seo-static code{font-family:"JetBrains Mono Variable",monospace;font-size:.9em}
-        #seo-static a{color:#fc7a1e}
+        #seo-static a{color:#b54f08}
         #seo-static nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding-block:24px}
       </style>
       <header>
@@ -717,8 +717,8 @@ function manifest(c: SiteContent) {
       start_url: "/",
       scope: "/",
       display: "standalone",
-      background_color: "#0F0F0F",
-      theme_color: "#0F0F0F",
+      background_color: "#FAFAFA",
+      theme_color: "#FAFAFA",
       icons: [
         { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

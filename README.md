@@ -16,29 +16,29 @@ npm run test      # Vitest: the Location and head modules
 
 Six pages, one at a time: Home, Work, About, Experience, Open source, Contact. The domain vocabulary (Project, Case study, Archive, Package, Role…) is defined in [`GLOSSARY.md`](GLOSSARY.md).
 
-| Input | Action |
-| --- | --- |
-| Header nav, `1`–`6` | Jump to a page |
-| `↑` `↓` | Previous / next page, always |
-| `←` `→` | Move the Work carousel, or step through a case study or package; on other pages, change page |
-| `Esc` | Leave a case study, package, or index (a case study closes onto its own carousel slide) |
-| `T` | Toggle dark / light |
-| Swipe (touch) | Move the Work carousel |
+| Input               | Action                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| Header nav, `1`–`6` | Jump to a page                                                                               |
+| `↑` `↓`             | Previous / next page, always                                                                 |
+| `←` `→`             | Move the Work carousel, or step through a case study or package; on other pages, change page |
+| `Esc`               | Leave a case study, package, or index (a case study closes onto its own carousel slide)      |
+| `T`                 | Toggle dark / light                                                                          |
+| Swipe (touch)       | Move the Work carousel                                                                       |
 
 ### URLs
 
 Every Location (the Page plus whatever is open inside it) has its own path. `src/helpers/location.helper.ts` is the one place that reads and writes it and decides where each key, click and swipe leads. [react-router](https://reactrouter.com) only keeps the URL and history in sync with the browser. It has one catch-all route (`src/main.tsx`) and a hook in `src/helpers/navigation.helper.ts`. Links are `MoveLink`s that take an intent, so a link and its keyboard shortcut always lead to the same place. Links can be shared or bookmarked, and the browser's Back and Forward buttons move between Locations. The reasoning is recorded in [`docs/adr/0001-path-urls-prerendered-without-ssr.md`](docs/adr/0001-path-urls-prerendered-without-ssr.md).
 
-| URL | Screen |
-| --- | --- |
-| `/` | Home |
-| `/about` · `/experience` · `/contact` | That page |
-| `/work?project=harbor` | Work carousel on Harbor |
-| `/work/all` | Archive ("All works") |
-| `/work/harbor?shot=2` | Harbor case study, screenshot 02 |
-| `/open-source` | Open source |
-| `/open-source/all` | All packages |
-| `/open-source/pg-outbox` | Package detail |
+| URL                                   | Screen                           |
+| ------------------------------------- | -------------------------------- |
+| `/`                                   | Home                             |
+| `/about` · `/experience` · `/contact` | That page                        |
+| `/work?project=harbor`                | Work carousel on Harbor          |
+| `/work/all`                           | Archive ("All works")            |
+| `/work/harbor?shot=2`                 | Harbor case study, screenshot 02 |
+| `/open-source`                        | Open source                      |
+| `/open-source/all`                    | All packages                     |
+| `/open-source/pg-outbox`              | Package detail                   |
 
 Slugs are the content file names without their number prefix (`02-harbor.md` → `harbor`). `all` is reserved for the two indexes, so the build fails if a case study or package uses it. Default values are left out of the URL. Unknown values fall back to the page's main screen, and `shot` is limited to the screenshots that exist. The old `?page=…` addresses are not translated: they open Home. Whatever address a visitor lands on is rewritten in place to the canonical address of what it shows (`/work/missing` → `/work`, `?shot=9` → the last screenshot, a trailing slash dropped), so the address bar never shows a dead link. Changing page or opening and closing a detail view adds a history entry. Moving the carousel or switching screenshot tabs replaces the current entry instead. The theme is a preference, not a page, so it stays out of the URL.
 
@@ -60,14 +60,14 @@ Below 860px, screens stop being fixed frames and scroll their own content. The c
 
 Each file is YAML front matter plus an optional body. The body is a paragraph rendered as inline Markdown, so **bold**, _italic_ and [links](#) work. The files are parsed at build time by a small Vite plugin in `vite.config.ts`, so no Markdown or YAML parser ships to the browser.
 
-| File | Drives |
-| --- | --- |
-| `src/content/site.md` | Name, role, email, the Home page (body = intro paragraph), footer marquee, Contact links |
-| `src/content/about.md` | About page (body = the large statement) |
-| `src/content/experience.md` | Experience: one row per role |
-| `src/content/archive.md` | Every project: title, year and kind. "All works" index. Set `case: <slug>` to link a row to its case study |
-| `src/content/case-studies/NN-slug.md` | One carousel slide and case study per file (body = summary) |
-| `src/content/packages/NN-slug.md` | One open-source card and detail page per file (body = summary) |
+| File                                  | Drives                                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `src/content/site.md`                 | Name, role, email, the Home page (body = intro paragraph), footer marquee, Contact links                   |
+| `src/content/about.md`                | About page (body = the large statement)                                                                    |
+| `src/content/experience.md`           | Experience: one row per role                                                                               |
+| `src/content/archive.md`              | Every project: title, year and kind. "All works" index. Set `case: <slug>` to link a row to its case study |
+| `src/content/case-studies/NN-slug.md` | One carousel slide and case study per file (body = summary)                                                |
+| `src/content/packages/NN-slug.md`     | One open-source card and detail page per file (body = summary)                                             |
 
 The numeric filename prefix sets the order. The slug is the filename without it, so `03-cadence.md` has the slug `cadence`.
 
@@ -116,19 +116,19 @@ All file names under `src/` are kebab-case. Components are imported through the 
 
 ## Styling
 
-The design tokens are mapped onto **shadcn's CSS variables** in `src/styles/globals.css`. Light values are on `:root` and dark values on `.dark`. `<html class="dark">` is the default, and `T` toggles the class.
+The design tokens are mapped onto **shadcn's CSS variables** in `src/styles/globals.css`. Light values are on `:root` and dark values on `.dark`. Light is the default, and `T` toggles `class="dark"` on `<html>`.
 
-| Design role | shadcn variable | Tailwind class |
-| --- | --- | --- |
-| Ground / text | `--background` / `--foreground` | `bg-background`, `text-foreground` |
-| Accent `#FC7A1E` | `--primary` | `text-primary`, `bg-primary` |
-| Panels, tiles | `--card` | `bg-card` |
-| Hover surface | `--accent` | `hover:bg-accent` |
-| Labels ("dim") | `--muted-foreground` | `text-muted-foreground` |
-| Hairlines | `--border` | `border` (the default colour) |
-| Secondary copy | `--fg2` | `text-fg2` |
-| Faintest labels | `--faint` | `text-faint` |
-| Sketch fills | `--stripe` | `bg-stripe` |
+| Design role      | shadcn variable                 | Tailwind class                     |
+| ---------------- | ------------------------------- | ---------------------------------- |
+| Ground / text    | `--background` / `--foreground` | `bg-background`, `text-foreground` |
+| Accent `#FC7A1E` | `--primary`                     | `text-primary`, `bg-primary`       |
+| Panels, tiles    | `--card`                        | `bg-card`                          |
+| Hover surface    | `--accent`                      | `hover:bg-accent`                  |
+| Labels ("dim")   | `--muted-foreground`            | `text-muted-foreground`            |
+| Hairlines        | `--border`                      | `border` (the default colour)      |
+| Secondary copy   | `--fg2`                         | `text-fg2`                         |
+| Faintest labels  | `--faint`                       | `text-faint`                       |
+| Sketch fills     | `--stripe`                      | `bg-stripe`                        |
 
 `--radius` is `0`, so shadcn components keep the design's square edges.
 

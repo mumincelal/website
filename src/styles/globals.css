@@ -4,7 +4,7 @@
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "tailwindcss";
 
-/* shadcn convention: tokens on :root (light) and .dark; <html class="dark"> is the default. */
+/* shadcn convention: tokens on :root (light) and .dark; light is the default, <html class="dark"> switches. */
 @custom-variant dark (&:is(.dark *));
 
 :root {

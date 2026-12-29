@@ -58,7 +58,15 @@ export function Header({ active, theme, onToggleTheme }: Props) {
               intent={{ type: "jump", page: i }}
               aria-current={isActive ? "page" : undefined}
               aria-label={label}
-              className="group flex shrink-0 items-center justify-center gap-1.25 px-1.25 whitespace-nowrap sm:gap-1.75 sm:px-[clamp(7px,1vw,16px)] md:min-w-0 md:shrink">
+              // A mouse click must not leave focus behind: the next shortcut key would turn it
+              // into a visible ring. Keyboard clicks (detail 0) keep their focus.
+              onClick={(e) => {
+                if (e.detail > 0) {
+                  e.currentTarget.blur();
+                }
+              }}
+              // The nav clips its overflow, so the focus ring sits inside the link.
+              className="group -outline-offset-1 flex shrink-0 items-center justify-center gap-1.25 px-1.25 whitespace-nowrap sm:gap-1.75 sm:px-[clamp(7px,1vw,16px)] md:min-w-0 md:shrink">
               <span className="font-mono text-label tracking-[0.08em] text-faint">
                 {pad(i + 1)}
               </span>

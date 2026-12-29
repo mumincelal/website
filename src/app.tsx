@@ -42,7 +42,7 @@ export function App() {
   useCanonicalUrl();
   const { location, go } = useCurrentLocation();
   useDocumentMeta(location);
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
   const [dir, setDir] = useState<1 | -1>(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
 
