@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-26T05:20:00Z",
+  "title": "Design System: Mümin Celal Pinar — Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "signal-orange": {
+        "role": "primary",
+        "displayName": "Signal Orange",
+        "canonical": "#FC7A1E",
+        "tonalRamp": [
+          "#3D1A03",
+          "#6B2E06",
+          "#9C4309",
+          "#CC5A10",
+          "#FC7A1E",
+          "#FD9A55",
+          "#FEBB8C",
+          "#FFDCC2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0F0F0F",
+        "tonalRamp": [
+          "#0F0F0F",
+          "#161616",
+          "#1C1C1C",
+          "#3F403D",
+          "#5A5A5A",
+          "#8A8A8A",
+          "#ABABAB",
+          "#FAFAFA"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FAFAFA",
+        "tonalRamp": [
+          "#0F0F0F",
+          "#3F403D",
+          "#747572",
+          "#9B9C99",
+          "#D6D6D5",
+          "#EBEBEA",
+          "#F2F2F1",
+          "#FAFAFA"
+        ]
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "canonical": "#161616",
+        "tonalRamp": [
+          "#0F0F0F",
+          "#131313",
+          "#161616",
+          "#1C1C1C",
+          "#262626",
+          "#333333",
+          "#4A4A4A",
+          "#5A5A5A"
+        ]
+      },
+      "night-hover": {
+        "role": "neutral",
+        "displayName": "Night Hover",
+        "canonical": "#1C1C1C",
+        "tonalRamp": [
+          "#0F0F0F",
+          "#161616",
+          "#1C1C1C",
+          "#232323",
+          "#2C2C2C",
+          "#383838",
+          "#474747",
+          "#5A5A5A"
+        ]
+      },
+      "night-copy": {
+        "role": "neutral",
+        "displayName": "Night Copy",
+        "canonical": "#ABABAB",
+        "tonalRamp": [
+          "#2A2A2A",
+          "#444444",
+          "#5E5E5E",
+          "#787878",
+          "#929292",
+          "#ABABAB",
+          "#C8C8C8",
+          "#E6E6E6"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#8A8A8A",
+        "tonalRamp": [
+          "#222222",
+          "#383838",
+          "#4F4F4F",
+          "#666666",
+          "#7A7A7A",
+          "#8A8A8A",
+          "#B0B0B0",
+          "#D6D6D6"
+        ]
+      },
+      "night-faint": {
+        "role": "neutral",
+        "displayName": "Night Faint",
+        "canonical": "#6B6B6B",
+        "tonalRamp": [
+          "#161616",
+          "#262626",
+          "#363636",
+          "#474747",
+          "#5A5A5A",
+          "#7A7A7A",
+          "#A0A0A0",
+          "#C8C8C8"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "rgba(250, 250, 250, 0.12)",
+        "tonalRamp": [
+          "#141414",
+          "#1A1A1A",
+          "#202020",
+          "#262626",
+          "#2B2B2B",
+          "#333333",
+          "#3D3D3D",
+          "#4A4A4A"
+        ]
+      },
+      "paper-panel": {
+        "role": "neutral",
+        "displayName": "Paper Panel",
+        "canonical": "#F2F2F1",
+        "tonalRamp": [
+          "#9B9C99",
+          "#B5B6B3",
+          "#CBCCC9",
+          "#DCDCDA",
+          "#EBEBEA",
+          "#F2F2F1",
+          "#F6F6F5",
+          "#FAFAFA"
+        ]
+      },
+      "paper-hover": {
+        "role": "neutral",
+        "displayName": "Paper Hover",
+        "canonical": "#EBEBEA",
+        "tonalRamp": [
+          "#9B9C99",
+          "#B0B1AE",
+          "#C4C5C2",
+          "#D6D6D5",
+          "#E2E2E1",
+          "#EBEBEA",
+          "#F2F2F1",
+          "#FAFAFA"
+        ]
+      },
+      "paper-copy": {
+        "role": "neutral",
+        "displayName": "Paper Copy",
+        "canonical": "#3F403D",
+        "tonalRamp": [
+          "#0F0F0F",
+          "#1F201E",
+          "#2F302D",
+          "#3F403D",
+          "#5A5B58",
+          "#747572",
+          "#9B9C99",
+          "#C8C9C6"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper Muted",
+        "canonical": "#6B6C69",
+        "tonalRamp": [
+          "#1F201E",
+          "#363734",
+          "#4D4E4B",
+          "#61625F",
+          "#747572",
+          "#8E8F8C",
+          "#ADAEAB",
+          "#D2D3D0"
+        ]
+      },
+      "paper-faint": {
+        "role": "neutral",
+        "displayName": "Paper Faint",
+        "canonical": "#8A8B88",
+        "tonalRamp": [
+          "#3F403D",
+          "#5A5B58",
+          "#747572",
+          "#888986",
+          "#9B9C99",
+          "#B5B6B3",
+          "#CFD0CD",
+          "#E8E8E7"
+        ]
+      },
+      "paper-hairline": {
+        "role": "neutral",
+        "displayName": "Paper Hairline",
+        "canonical": "rgba(15, 15, 15, 0.14)",
+        "tonalRamp": [
+          "#B8B8B8",
+          "#C4C4C4",
+          "#CFCFCF",
+          "#D8D8D8",
+          "#DDDDDD",
+          "#E4E4E4",
+          "#ECECEC",
+          "#F4F4F4"
+        ]
+      },
+      "burnt-signal": {
+        "role": "primary",
+        "displayName": "Burnt Signal",
+        "canonical": "#B54F08",
+        "tonalRamp": [
+          "#2E1402",
+          "#4F2304",
+          "#723206",
+          "#934007",
+          "#B54F08",
+          "#D07A3E",
+          "#E3A77D",
+          "#F4D6C0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The Home headline only; second line in the faint tone. Capped at 96px, tracking -0.04em."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles, rising out of a clipped line box."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Project titles on the Carousel and Case studies; Index titles one step smaller."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Intro and statement copy in the copy tone, 900px measure."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Summaries and teasers on cards and Index rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono uppercase annotations: numbers, years, Kinds, counters, tabs, text controls."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The site's only easing curve, for every entrance and state change."
+      },
+      {
+        "name": "duration-short",
+        "value": "0.5s",
+        "purpose": "Fades, footer numeral roll, tab and colour changes."
+      },
+      {
+        "name": "duration-base",
+        "value": "0.7s",
+        "purpose": "Rise and Carousel slide-in."
+      },
+      {
+        "name": "duration-long",
+        "value": "0.9s",
+        "purpose": "Hairline wipe and display mask-up."
+      },
+      {
+        "name": "travel-y",
+        "value": "26px (10px below 860px)",
+        "purpose": "Rise distance; shorter on small screens so motion is opacity-led."
+      },
+      {
+        "name": "travel-x",
+        "value": "40px (18px below 860px)",
+        "purpose": "Carousel slide distance, signed by direction."
+      },
+      {
+        "name": "dot-grid-drift",
+        "value": "linear, 64s, infinite",
+        "purpose": "The background dot grid's diagonal drift; stops under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "680px"
+      },
+      {
+        "name": "md",
+        "value": "860px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ghost text control",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Text-only mono control for 'All works →' and back links; turns Signal Orange on hover.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">All works (06) →</a>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 9px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground, #8a8a8a); text-decoration: none; border-radius: 0; transition: color 0.3s; } .ds-btn-ghost:hover { color: var(--primary-ink, #fc7a1e); } .ds-btn-ghost:focus-visible { outline: 1px solid var(--ring, #fc7a1e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline stepper",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Hairline square box for Prev / Next and Carousel arrows.",
+      "html": "<button class=\"ds-btn-outline\">Next</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; padding: 6px 11px; background: var(--card, #161616); color: var(--muted-foreground, #8a8a8a); border: 1px solid var(--border, rgba(250,250,250,0.12)); border-radius: 0; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: color 0.3s, border-color 0.3s; } .ds-btn-outline:hover { color: var(--primary-ink, #fc7a1e); border-color: var(--primary-ink, #fc7a1e); } .ds-btn-outline:focus-visible { outline: 1px solid var(--ring, #fc7a1e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Line call to action",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "The one call to action per screen; floods with Signal Orange on hover.",
+      "html": "<a class=\"ds-btn-line\" href=\"#\">View project</a>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 14px 21px; color: var(--foreground, #fafafa); border: 1px solid var(--border, rgba(250,250,250,0.12)); border-radius: 0; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; transition: color 0.3s, background-color 0.3s, border-color 0.3s; } .ds-btn-line:hover { background: var(--primary, #fc7a1e); border-color: var(--primary-ink, #fc7a1e); color: var(--primary-foreground, #0f0f0f); } .ds-btn-line:focus-visible { outline: 1px solid var(--ring, #fc7a1e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Numbered nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Header nav: faint two-digit numeral plus label; active item in Signal Orange.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Pages\"><a class=\"ds-nav-item\" href=\"#\"><span class=\"ds-nav-num\">01</span>Home</a><a class=\"ds-nav-item ds-nav-active\" href=\"#\" aria-current=\"page\"><span class=\"ds-nav-num\">02</span>Work</a><a class=\"ds-nav-item\" href=\"#\"><span class=\"ds-nav-num\">03</span>About</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 16px; } .ds-nav-item { display: inline-flex; align-items: center; gap: 7px; font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif; font-size: 14px; letter-spacing: -0.01em; color: var(--muted-foreground, #8a8a8a); text-decoration: none; transition: color 0.3s; } .ds-nav-item:hover { color: var(--foreground, #fafafa); } .ds-nav-num { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.08em; color: var(--faint, #5a5a5a); } .ds-nav-active { color: var(--primary-ink, #fc7a1e); font-weight: 600; } .ds-nav-item:focus-visible { outline: 1px solid var(--ring, #fc7a1e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Index row",
+      "kind": "custom",
+      "refersTo": "index-row",
+      "description": "Archive / Package index row on a hairline top; fills and indents on hover.",
+      "html": "<a class=\"ds-index-row\" href=\"#\"><span class=\"ds-index-num\">01</span><span class=\"ds-index-year\">2026</span><span class=\"ds-index-title\">Project title</span><span class=\"ds-index-kind\">Kind</span></a>",
+      "css": ".ds-index-row { display: grid; grid-template-columns: 40px 60px 1fr auto; align-items: center; gap: 24px; padding: 10px 12px; border-top: 1px solid var(--border, rgba(250,250,250,0.12)); color: var(--foreground, #fafafa); text-decoration: none; transition: background-color 0.3s ease, padding 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-index-row:hover { background: var(--accent, #1c1c1c); padding-left: 30px; } .ds-index-num { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--faint, #5a5a5a); } .ds-index-year { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em; color: var(--primary-ink, #fc7a1e); } .ds-index-title { font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; } .ds-index-kind { font-size: 12.5px; color: var(--muted-foreground, #8a8a8a); } .ds-index-row:focus-visible { outline: 1px solid var(--ring, #fc7a1e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Line tabs",
+      "kind": "chip",
+      "refersTo": "tab-line",
+      "description": "Case study screenshot tabs: bare mono indices with an orange underline when active.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-active\" role=\"tab\" aria-selected=\"true\">01</button><button class=\"ds-tab\" role=\"tab\">02</button><button class=\"ds-tab\" role=\"tab\">03</button></div>",
+      "css": ".ds-tabs { display: inline-flex; gap: 14px; } .ds-tab { background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0; padding: 0 0 3px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-foreground, #8a8a8a); cursor: pointer; transition: color 0.3s, border-color 0.3s; } .ds-tab:hover { color: var(--primary-ink, #fc7a1e); } .ds-tab-active { color: var(--primary-ink, #fc7a1e); border-bottom-color: var(--primary-ink, #fc7a1e); } .ds-tab:focus-visible { outline: 1px solid var(--ring, #fc7a1e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Package card",
+      "kind": "card",
+      "refersTo": "index-row",
+      "description": "Square tonal card with a ghosted outline numeral; border turns Signal Orange on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-card-ghost\">01</span><span class=\"ds-card-label\">01 — Package</span><span class=\"ds-card-name\">package-name</span><span class=\"ds-card-meta\">— stars · MIT</span></a>",
+      "css": ".ds-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 220px; padding: 20px; background: var(--card, #161616); border: 1px solid var(--border, rgba(250,250,250,0.12)); border-radius: 0; color: var(--foreground, #fafafa); text-decoration: none; overflow: hidden; transition: background-color 0.3s, border-color 0.3s; } .ds-card:hover { background: var(--accent, #1c1c1c); border-color: var(--primary-ink, #fc7a1e); } .ds-card-ghost { position: absolute; top: 50%; left: 20px; transform: translateY(-56%); font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 96px; font-weight: 700; line-height: 0.8; color: transparent; -webkit-text-stroke: 1px var(--border, rgba(250,250,250,0.12)); pointer-events: none; } .ds-card-label { position: relative; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-foreground, #8a8a8a); } .ds-card-name { position: relative; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; } .ds-card-meta { position: relative; border-top: 1px solid var(--border, rgba(250,250,250,0.12)); padding-top: 10px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-ink, #fc7a1e); } .ds-card:focus-visible { outline: 1px solid var(--ring, #fc7a1e); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Blueprint",
+    "overview": "The site reads like a technical drawing of one person's practice. A sparse dot grid drifts behind every Page like graph paper. Hairline rules are its construction lines, and small mono uppercase labels annotate everything: page numbers (`01 / 06`), years, Kinds, star counts. Over that schematic layer sits heavy display type in Bricolage Grotesque: the name, the Page titles, the Project titles. It is set tight and large, so the drawing has one loud statement and many quiet notes.\n\nDensity is controlled, not sparse. Each Page is a full-screen frame with no page scroll on desktop, so composition replaces scrolling: rows, columns and panels fill a fixed sheet. Colour is almost absent. Ink, paper and four greys carry the structure, and Signal Orange appears only where something is live: the active Page, the hovered control, the current slide, the focus ring. Dark is the default sheet, and light is the same drawing printed on paper.\n\nMotion is a single gesture repeated everywhere: things rise or slide into place on one expo-out curve, hairlines draw themselves left to right, and display lines lift out of a clipped line box. Nothing bounces, loops for attention or decorates. The only endless motion is the drifting dot grid and the footer marquee, and both stop when the OS asks for reduced motion.",
+    "keyCharacteristics": [
+      "Square corners everywhere (0px radius); circles only for tiny marks.",
+      "Flat: no shadows; depth comes from tonal panels and hairlines.",
+      "One accent, Signal Orange, for state and focus only.",
+      "Heavy grotesque display against mono uppercase microlabels.",
+      "Numbered everything: Pages, slides, rows, Packages (`01`, `02`…).",
+      "One easing curve (expo out) for every transition."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Signal Orange means \"this is live or active\". Never use it for decoration, for a second brand colour, or for large fills at rest. The only exception is a small highlight inside a placeholder sketch.",
+        "section": "colors"
+      },
+      {
+        "name": "The Swap Rule",
+        "body": "Ink and Paper invert between dark and light; every other step has a matched pair. A new colour must arrive as a dark/light pair, or not at all.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Note Rule",
+        "body": "An annotation that informs takes the muted step; only decoration takes the faint one. Orange text uses the text token, which turns burnt on paper. Ink sits on an orange fill in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Annotation Rule",
+        "body": "Anything that labels, counts or controls is mono, uppercase and tracked wide. Anything that states is the grotesque. Never set a label in the grotesque or a statement in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two-Digit Rule",
+        "body": "Numbers that index things are always two digits (`01`, `06`), mono and faint.",
+        "section": "typography"
+      },
+      {
+        "name": "The Drawing Board Rule",
+        "body": "Nothing floats. A surface is either ground, a panel one tone off it, or a hairline. Adding a shadow, blur or glow breaks the drawing.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Heading First Rule",
+        "body": "Nothing sits above a heading. A Tagline or label follows the title it belongs to, and a page's statement or headline opens the page by itself.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** keep every corner square (0px); reserve circles for marks smaller than about 26px.",
+      "**Do** use Signal Orange (#FC7A1E) only for active, hovered or focused state, years and Taglines; set orange text in the text token so it turns Burnt Signal (#B54F08) on paper.",
+      "**Do** give every informative label the muted step (≥4.5:1); keep the faint step for decoration.",
+      "**Do** theme the browser's own surfaces: selection floods with Signal Orange under Ink, the caret is the signal, and scrollbars are thin and faint.",
+      "**Do** set every label, counter and control in JetBrains Mono, uppercase, tracked 0.12–0.16em.",
+      "**Do** index things with two-digit numerals (`01 / 06`).",
+      "**Do** move everything on the one expo-out curve (cubic-bezier(0.16, 1, 0.3, 1)), at 0.5s, 0.7s or 0.9s.",
+      "**Do** add every new colour as a dark/light pair on the existing tonal steps."
+    ],
+    "donts": [
+      "**Don't** add shadows, glows or blurs; depth is tone and hairline only.",
+      "**Don't** introduce a second accent colour or use Signal Orange as a fill at rest.",
+      "**Don't** round corners on buttons, cards, tabs or panels.",
+      "**Don't** use an icon library for UI controls; arrows (← →, ↗) and typographic marks carry direction.",
+      "**Don't** add bouncing, springy or attention-seeking motion; endless loops are limited to the dot grid and the marquee, and stop under reduced motion.",
+      "**Don't** put a label, kicker or eyebrow above a heading.",
+      "**Don't** set prose in mono; mono is for labels, numbers and code."
+    ]
+  }
+}

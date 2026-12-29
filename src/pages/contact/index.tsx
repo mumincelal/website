@@ -1,11 +1,13 @@
 import { motion } from "motion/react";
 import { GUTTER, PAD_Y_STATEMENT, Rule, Screen } from "@/components/primitives";
 import { SITE } from "@/helpers/content.helper";
-import { fade, maskUp, rise } from "@/helpers/motion.helper";
+import { maskUp, rise } from "@/helpers/motion.helper";
 import { cn } from "@/lib/utils";
 
 export function ContactPage() {
-  const { eyebrow, links } = SITE.contact;
+  const { links } = SITE.contact;
+  // When the address can't fit on one line, it breaks before the "@", never mid-word.
+  const at = SITE.email.indexOf("@");
   return (
     <Screen
       aria-label="Contact"
@@ -14,14 +16,13 @@ export function ContactPage() {
         GUTTER,
         PAD_Y_STATEMENT
       )}>
-      <motion.div {...fade()} className="mono-eyebrow">
-        {eyebrow}
-      </motion.div>
       <a
         href={`mailto:${SITE.email}`}
-        className="block overflow-hidden pb-[0.05em] text-[clamp(28px,4.9vw,84px)] leading-title font-extrabold tracking-tighter wrap-anywhere text-foreground transition-colors duration-300 hover:text-primary">
-        <motion.span {...maskUp(0.08)} className="block">
-          {SITE.email}
+        className="block overflow-hidden pb-[0.05em] text-[clamp(28px,4.9vw,84px)] leading-title font-extrabold tracking-display wrap-anywhere text-foreground transition-colors duration-300 hover:text-primary-ink">
+        <motion.span {...maskUp()} className="block">
+          {SITE.email.slice(0, at)}
+          <wbr />
+          {SITE.email.slice(at)}
         </motion.span>
       </a>
       <Rule delay={0.18} />
@@ -34,7 +35,7 @@ export function ContactPage() {
             href={l.href}
             target={l.href.startsWith("http") ? "_blank" : undefined}
             rel="noreferrer"
-            className="inline-flex items-center text-primary transition-colors duration-300 hover:text-foreground pointer-coarse:min-h-11">
+            className="inline-flex items-center text-primary-ink transition-colors duration-300 hover:text-foreground pointer-coarse:min-h-11">
             {l.label} ↗
           </a>
         ))}

@@ -35,7 +35,7 @@ export function Curtain({ onDone }: { onDone: () => void }) {
           transition={{ duration: DURATION, times: [0, 0.52, 1], ease: EASE }}
         />
         <span className="text-faint">
-          {SITE.index.eyebrow.replace(" — ", " ")}
+          {SITE.home.curtain.replace(" — ", " ")}
         </span>
       </motion.div>
     </motion.div>

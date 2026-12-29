@@ -51,7 +51,7 @@ const tabsTriggerVariants = cva(
       variant: {
         default:
           "h-[calc(100%-1px)] flex-1 gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium text-foreground transition-[color,box-shadow] data-active:bg-background data-active:shadow-sm",
-        line: "border-b border-transparent pb-0.75 pointer-coarse:hit-area pointer-coarse:min-w-6 font-mono text-label tracking-label-wide text-faint uppercase transition-[color,border-color] duration-300 hover:text-primary data-active:border-primary data-active:text-primary"
+        line: "border-b border-transparent pb-0.75 pointer-coarse:hit-area pointer-coarse:min-w-6 font-mono text-label tracking-label-wide text-muted-foreground uppercase transition-[color,border-color] duration-300 hover:text-primary-ink data-active:border-primary-ink data-active:text-primary-ink"
       }
     },
     defaultVariants: { variant: "default" }

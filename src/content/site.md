@@ -1,40 +1,44 @@
 ---
-# Identity, header, footer and the Index / Contact screens.
+# Identity, header, footer and the Home / Contact pages.
 name: Mümin Celal Pinar
 role: Software Engineer
 email: mumincelalpinar@gmail.com
 
-index:
-  eyebrow: Portfolio — 2026
+home:
+  # The intro curtain's second line.
+  curtain: Portfolio — 2027
   headline:
     - Mümin Celal Pinar
     - makes fast, durable products
   facts:
-    - - Based — Izmir, Turkey
-      - Focus — Interfaces & systems
-    - - Practice — Design & front-end
-      - Availability — Q4 2026
+    - - Based — Izmir, Türkiye
+      - Currently — Syntonym
+    - - Back end — NestJS & Node.js
+      - Front end — React & Next.js
 
-marquee: Available for select engagements — Product design & front-end — Remote from Izmir
+marquee: Senior software engineer — NestJS, React & TypeScript — Izmir, Türkiye
 
 contact:
-  eyebrow: 06 — Contact
   links:
     - { label: GitHub, href: "https://github.com/mumincelal" }
-    - { label: LinkedIn, href: "https://linkedin.com/in/mumincelal" }
+    - { label: LinkedIn, href: "https://linkedin.com/in/mumin-celal-pinar" }
     - { label: Résumé, href: "https://mumincelal.com/resume.pdf" }
 
-# Search, social and AI-engine settings (read by the SEO plugin in vite.config.ts and src/utils/meta.ts).
+# Search, social and AI-engine settings (read by the SEO plugin in vite.config.ts and src/helpers/meta.helper.ts).
 seo:
   url: https://mumincelal.com
   title: Mümin Celal Pinar — Software Engineer
-  description: Mümin Celal Pinar is a software engineer in Izmir who designs and builds fast, durable product interfaces end to end.
+  description: Mümin Celal Pinar is a software engineer in Izmir, Türkiye, building scalable back-end and front-end applications with NestJS, React and TypeScript.
   locale: en_US
   topics:
-    - Product design
-    - Front-end engineering
-    - Design systems
-    - Interfaces
+    - Full-stack development
+    - TypeScript
+    - NestJS
+    - Node.js
+    - React
+    - Next.js
+    - PostgreSQL
+    - Docker
   location:
     city: Izmir
     region: İzmir
@@ -43,4 +47,4 @@ seo:
     longitude: 27.1429
 ---
 
-I design and build product interfaces end to end — from the first flow sketch to the shipped component library the team maintains after I leave.
+I build scalable back-end and front-end applications, from banking dashboards and hospital systems to the interfaces and middleware behind machine learning products.

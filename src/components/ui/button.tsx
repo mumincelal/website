@@ -11,12 +11,12 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         /** Bordered square on the card ground: prev / next, arrows, theme toggle. */
         outline:
-          "border bg-card text-muted-foreground hover:border-primary hover:text-primary",
+          "border bg-card text-muted-foreground hover:border-primary hover:text-primary-ink",
         /** Hairline call to action that floods with the accent on hover. */
         line: "border text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
         /** Text-only mono control: back links, "All works →". */
-        ghost: "text-muted-foreground hover:text-primary",
-        link: "text-primary underline-offset-4 hover:underline"
+        ghost: "text-muted-foreground hover:text-primary-ink",
+        link: "text-primary-ink underline-offset-4 hover:underline"
       },
       size: {
         default: "px-2.25 py-1.25 text-eyebrow tracking-normal",

@@ -18,7 +18,7 @@ export const cn = createCn({
         "body-sm",
         "emphasis",
         "counter",
-        "section"
+        "page-title"
       ],
       tracking: ["display", "title", "subtle", "label", "label-wide"],
       leading: ["numeral", "display", "title", "compact", "copy", "roll"],
