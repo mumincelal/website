@@ -81,12 +81,13 @@ function Sketch({ kind }: { kind: number }) {
 export function CaseStudyPage({ index, shot, onShot }: Props) {
   const w = CASE_STUDIES[index];
   const num = pad(index + 1);
-  const meta: [string, string][] = [
+  const hasImages = w.shots.some((s) => s.src);
+  const meta = [
     ["Year", w.year],
     ["Role", w.role],
     ["Client", w.client],
     ["Scope", w.scope]
-  ];
+  ].filter(([, v]) => v);
 
   return (
     <Screen
@@ -103,42 +104,65 @@ export function CaseStudyPage({ index, shot, onShot }: Props) {
         position={`${num} / ${pad(CASE_STUDIES.length)}`}
       />
 
-      {/* Hero: screenshot tabs above, title, tagline and ghost numeral below */}
+      {/* Hero: screenshot tabs, title, tagline and ghost numeral. Sketches run full width above
+          the title; real screenshots need the height, so on desktop they stand beside it. On
+          phones that frame must not clip: overflow-hidden would let the page grid squash it. */}
       <Tabs
         value={String(shot)}
         onValueChange={(v) => onShot(Number(v))}
         render={<motion.div {...rise(0, 0.9)} />}
-        className="relative grid min-h-[clamp(240px,44vh,420px)] grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden border bg-card md:min-h-0">
-        <div className="flex min-h-0 flex-col gap-[clamp(10px,1.6vh,18px)] p-[clamp(14px,2.2vw,30px)]">
-          <div className="mono-label flex items-center justify-between gap-4">
-            <span className="min-w-0 truncate">
-              {w.shots[shot] ?? w.shots[0]}
-            </span>
-            <TabsList variant="line" activateOnFocus aria-label="Screens">
-              {w.shots.map((label, i) => (
-                <TabsTrigger
-                  key={label}
-                  variant="line"
-                  value={String(i)}
-                  aria-label={label}>
-                  {pad(i + 1)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-          <div className="relative min-h-0 flex-1 overflow-hidden">
-            {w.shots.map((label, i) => (
-              <TabsContent
+        className={cn(
+          "relative gap-0 border bg-card md:min-h-0",
+          hasImages
+            ? "flex flex-col md:grid md:overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:grid-rows-[auto_minmax(0,1fr)]"
+            : "grid min-h-[clamp(240px,44vh,420px)] overflow-hidden grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto]"
+        )}>
+        <div className="mono-label flex items-center justify-between gap-4 px-[clamp(14px,2.2vw,30px)] pt-[clamp(14px,2.2vw,30px)] pb-[clamp(10px,1.6vh,18px)]">
+          <span className="min-w-0 truncate">
+            {(w.shots[shot] ?? w.shots[0]).label}
+          </span>
+          <TabsList variant="line" activateOnFocus aria-label="Screens">
+            {w.shots.map(({ label }, i) => (
+              <TabsTrigger
                 key={label}
+                variant="line"
                 value={String(i)}
-                className="absolute inset-0"
-                render={<motion.div {...fade(0, 0.3)} />}>
-                <Sketch kind={i} />
-              </TabsContent>
+                aria-label={label}>
+                {pad(i + 1)}
+              </TabsTrigger>
             ))}
-          </div>
+          </TabsList>
         </div>
-        <div className="flex min-h-0 items-end justify-between gap-[clamp(16px,3vw,44px)] border-t px-[clamp(14px,2.2vw,30px)] py-[clamp(8px,1.5vh,20px)]">
+        <div
+          className={cn(
+            "relative min-h-0 overflow-hidden",
+            hasImages
+              ? "aspect-[16/10] shrink-0 border-t md:col-start-2 md:row-span-2 md:row-start-1 md:aspect-auto md:border-t-0 md:border-l"
+              : "mx-[clamp(14px,2.2vw,30px)] mb-[clamp(14px,2.2vw,30px)]"
+          )}>
+          {w.shots.map(({ label, src }, i) => (
+            <TabsContent
+              key={label}
+              value={String(i)}
+              className="absolute inset-0"
+              render={<motion.div {...fade(0, 0.3)} />}>
+              {src ? (
+                <img
+                  src={src}
+                  alt={`${w.title}: ${label}`}
+                  className="size-full object-cover object-top"
+                />
+              ) : (
+                <Sketch kind={i} />
+              )}
+            </TabsContent>
+          ))}
+        </div>
+        <div
+          className={cn(
+            "flex min-h-0 items-end justify-between gap-[clamp(16px,3vw,44px)] border-t px-[clamp(14px,2.2vw,30px)] py-[clamp(8px,1.5vh,20px)]",
+            hasImages && "md:border-t-0"
+          )}>
           {/* The Tagline follows the title, as on the Carousel; nothing sits above a heading. */}
           <div className="flex min-w-0 flex-col gap-[clamp(6px,0.9vh,11px)]">
             <h2 className="text-[min(7.2vw,clamp(26px,7.2vh,96px))] leading-[0.82] font-extrabold tracking-display text-balance">

@@ -29,18 +29,18 @@ Six pages, one at a time: Home, Work, About, Experience, Open source, Contact. T
 
 Every Location (the Page plus whatever is open inside it) has its own path. `src/helpers/location.helper.ts` is the one place that reads and writes it and decides where each key, click and swipe leads. [react-router](https://reactrouter.com) only keeps the URL and history in sync with the browser. It has one catch-all route (`src/main.tsx`) and a hook in `src/helpers/navigation.helper.ts`. Links are `MoveLink`s that take an intent, so a link and its keyboard shortcut always lead to the same place. Links can be shared or bookmarked, and the browser's Back and Forward buttons move between Locations. The reasoning is recorded in [`docs/adr/0001-path-urls-prerendered-without-ssr.md`](docs/adr/0001-path-urls-prerendered-without-ssr.md).
 
-| URL                                   | Screen                           |
-| ------------------------------------- | -------------------------------- |
-| `/`                                   | Home                             |
-| `/about` · `/experience` · `/contact` | That page                        |
-| `/work?project=harbor`                | Work carousel on Harbor          |
-| `/work/all`                           | Archive ("All works")            |
-| `/work/harbor?shot=2`                 | Harbor case study, screenshot 02 |
-| `/open-source`                        | Open source                      |
-| `/open-source/all`                    | All packages                     |
-| `/open-source/pg-outbox`              | Package detail                   |
+| URL                                   | Screen                          |
+| ------------------------------------- | ------------------------------- |
+| `/`                                   | Home                            |
+| `/about` · `/experience` · `/contact` | That page                       |
+| `/work?project=innova-website`        | Work carousel on Innova Website |
+| `/work/all`                           | Archive ("All works")           |
+| `/work/innova-website`                | Innova Website case study       |
+| `/open-source`                        | Open source                     |
+| `/open-source/all`                    | All packages                    |
+| `/open-source/ngx-org-chart`          | Package detail                  |
 
-Slugs are the content file names without their number prefix (`02-harbor.md` → `harbor`). `all` is reserved for the two indexes, so the build fails if a case study or package uses it. Default values are left out of the URL. Unknown values fall back to the page's main screen, and `shot` is limited to the screenshots that exist. The old `?page=…` addresses are not translated: they open Home. Whatever address a visitor lands on is rewritten in place to the canonical address of what it shows (`/work/missing` → `/work`, `?shot=9` → the last screenshot, a trailing slash dropped), so the address bar never shows a dead link. Changing page or opening and closing a detail view adds a history entry. Moving the carousel or switching screenshot tabs replaces the current entry instead. The theme is a preference, not a page, so it stays out of the URL.
+Slugs are the content file names without their number prefix (`03-innova-website.md` → `innova-website`). `all` is reserved for the two indexes, so the build fails if a case study or package uses it. Default values are left out of the URL. Unknown values fall back to the page's main screen, and `shot` is limited to the screenshots that exist. The old `?page=…` addresses are not translated: they open Home. Whatever address a visitor lands on is rewritten in place to the canonical address of what it shows (`/work/missing` → `/work`, `?shot=9` → the last screenshot, a trailing slash dropped), so the address bar never shows a dead link. Changing page or opening and closing a detail view adds a history entry. Moving the carousel or switching screenshot tabs replaces the current entry instead. The theme is a preference, not a page, so it stays out of the URL.
 
 ### Serving
 
@@ -48,7 +48,7 @@ The build prerenders one HTML file per page: `build/index.html`, then `build/<pa
 
 The site runs on a VPS behind nginx. [`deploy/nginx.conf`](deploy/nginx.conf) serves `build/`:
 
-- `/work/harbor` serves `work/harbor/index.html` with no redirect.
+- `/work/alter` serves `work/alter/index.html` with no redirect.
 - A trailing slash gets a 301 to the path without it.
 - Any path with no file returns `404.html` with status 404. The app still boots there and rewrites the address to its fallback.
 
@@ -73,7 +73,7 @@ The numeric filename prefix sets the order. The slug is the filename without it,
 
 **Adding a project:** add a row to `archive.md`. To give it a case study, create `src/content/case-studies/05-something.md` with the same fields as an existing one and set `case: something` on the row. The case study takes its title, year and kind from that row. The carousel, dots, counters, case study and prev/next all pick it up. The build fails if a case study has no row, or a row links to a case study that doesn't exist.
 
-**Adding a package:** create `src/content/packages/06-name.md`. Cards show the first six. Every package is listed in the "All packages" index, which splits into two columns past ten.
+**Adding a package:** create `src/content/packages/04-name.md`. Cards show the first six. Every package is listed in the "All packages" index, which splits into two columns past ten.
 
 ## Structure
 
@@ -143,6 +143,6 @@ The design tokens are mapped onto **shadcn's CSS variables** in `src/styles/glob
 
 ## Placeholders still to replace
 
-- The screenshot areas in the carousel and case studies are abstract sketches. Swap in real images when you have them.
-- The `url` and `href` values in content are `#`.
+- Alter still draws an abstract sketch; the other case studies have real screenshots. To replace it, put images in `public/screenshots/` and list them under `shots` as `{ label, src }`, as in `03-innova-website.md`.
+- Package stars, forks and activity are a dated snapshot in `src/content/packages/`. Update them by hand; a zero star or fork count is not shown.
 - The "GH" mark on repo cards is typographic. Use the official GitHub mark if you want the real logo.

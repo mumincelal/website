@@ -150,31 +150,40 @@ export function WorkPage({ index, dir, onStep, onGo }: Props) {
               {...enter}
               className="grid aspect-[4/3] w-full grid-rows-[auto_minmax(0,1fr)] border bg-background md:aspect-[16/10]">
               <div className="flex items-center justify-between gap-3 border-b px-[clamp(11px,1.3vw,19px)] py-[clamp(9px,1.1vw,15px)] font-mono text-tag tracking-label-wide text-faint uppercase">
-                <span className="min-w-0 truncate">{w.shots[0]}</span>
-                <span className="shrink-0">{w.year}</span>
+                <span className="min-w-0 truncate">{w.shots[0].label}</span>
+                {w.year && <span className="shrink-0">{w.year}</span>}
               </div>
-              <div className="grid min-h-0 grid-cols-1 gap-[clamp(14px,1.8vw,30px)] p-[clamp(14px,1.9vw,30px)] sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-                <div className="flex min-h-0 flex-col justify-center gap-[clamp(7px,1.1vh,13px)]">
-                  <i className="block h-sketch-line w-[74%] bg-stripe" />
-                  <i className="block h-sketch-line w-[52%] bg-primary" />
-                  <i className="block h-1.25 w-[88%] bg-stripe opacity-65" />
-                  <i className="block h-1.25 w-[66%] bg-stripe opacity-65" />
-                  <i className="block h-1.25 w-[78%] bg-stripe opacity-65" />
+              {w.shots[0].src ? (
+                <img
+                  src={w.shots[0].src}
+                  alt={`${w.title}: ${w.shots[0].label}`}
+                  draggable={false}
+                  className="size-full min-h-0 object-cover object-top"
+                />
+              ) : (
+                <div className="grid min-h-0 grid-cols-1 gap-[clamp(14px,1.8vw,30px)] p-[clamp(14px,1.9vw,30px)] sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+                  <div className="flex min-h-0 flex-col justify-center gap-[clamp(7px,1.1vh,13px)]">
+                    <i className="block h-sketch-line w-[74%] bg-stripe" />
+                    <i className="block h-sketch-line w-[52%] bg-primary" />
+                    <i className="block h-1.25 w-[88%] bg-stripe opacity-65" />
+                    <i className="block h-1.25 w-[66%] bg-stripe opacity-65" />
+                    <i className="block h-1.25 w-[78%] bg-stripe opacity-65" />
+                  </div>
+                  <div className="flex min-h-0 items-end gap-bars">
+                    {barsFor(w).map((h, i) => (
+                      <i
+                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length decorative bars; position is the identity
+                        key={i}
+                        className={cn(
+                          "block min-w-0 flex-1",
+                          h > 82 ? "bg-primary" : "bg-stripe"
+                        )}
+                        style={{ height: `${h}%` }}
+                      />
+                    ))}
+                  </div>
                 </div>
-                <div className="flex min-h-0 items-end gap-bars">
-                  {barsFor(w).map((h, i) => (
-                    <i
-                      // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length decorative bars; position is the identity
-                      key={i}
-                      className={cn(
-                        "block min-w-0 flex-1",
-                        h > 82 ? "bg-primary" : "bg-stripe"
-                      )}
-                      style={{ height: `${h}%` }}
-                    />
-                  ))}
-                </div>
-              </div>
+              )}
             </motion.div>
           </motion.div>
         </div>
@@ -185,7 +194,7 @@ export function WorkPage({ index, dir, onStep, onGo }: Props) {
             key={`t${index}`}
             {...enter}
             className="flex flex-col gap-[clamp(6px,0.9vh,11px)]">
-            <h3 className="text-[clamp(28px,2.9vw,46px)] leading-display font-extrabold tracking-display text-balance">
+            <h3 className="text-[28px] md:text-[clamp(21px,2.5vw,40px)] leading-display font-extrabold tracking-display text-balance">
               {w.title}
             </h3>
             <span className="font-mono text-label tracking-label-wide text-primary-ink uppercase">

@@ -219,7 +219,7 @@ Quiet and typographic: most controls are text.
 The Archive and the Package index are lists of display-type rows on hairline tops. On hover a row fills with the hover tone and indents its content. Rows without a destination (an Archive Project with no Case study) keep the default cursor.
 
 ### Line Tabs
-The screenshot tabs on a Case study are bare mono indices (`01 02 03`) with a hairline underline. The active tab turns Signal Orange, with an orange underline.
+The screenshot tabs on a Case study are bare mono indices (`01 02 03`) with a hairline underline. The active tab turns Signal Orange, with an orange underline. Placeholder sketches run full width above the title; real screenshots stand beside it on desktop, cropped from the top.
 
 ### Dot Grid (signature)
 A fixed field of 1px dots on a 120px grid in the faint tone at 60% opacity. It drifts diagonally over 64 seconds, as a compositor-only transform. It sits behind everything, never takes pointer events, and holds still under reduced motion.

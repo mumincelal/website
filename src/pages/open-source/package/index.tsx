@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils";
 
 export function PackageDetailPage({ index }: { index: number }) {
   const r = PACKAGES[index];
-  const stats: [string, string][] = [
+  const stats = [
     ["Stars", r.stars],
     ["Forks", r.forks],
     ["Licence", r.license]
-  ];
+  ].filter(([, v]) => v);
 
   return (
     <Screen
@@ -73,8 +73,8 @@ export function PackageDetailPage({ index }: { index: number }) {
         <motion.div
           {...rise(0.14)}
           className="grid grid-rows-[auto_minmax(0,1fr)] gap-3.5 md:min-h-0">
-          <div className="grid grid-cols-3 gap-2.5">
-            {stats.map(([k, v], i) => (
+          <div className="grid auto-cols-fr grid-flow-col gap-2.5">
+            {stats.map(([k, v]) => (
               <Card key={k} className="gap-1 p-2.5 font-mono">
                 <span className="text-tag tracking-label text-muted-foreground uppercase">
                   {k}
@@ -82,7 +82,7 @@ export function PackageDetailPage({ index }: { index: number }) {
                 <span
                   className={cn(
                     "text-foreground",
-                    i === 2 ? "text-xs" : "text-emphasis"
+                    k === "Licence" ? "text-xs" : "text-emphasis"
                   )}>
                   {v}
                 </span>
@@ -98,7 +98,11 @@ export function PackageDetailPage({ index }: { index: number }) {
                 <i
                   // biome-ignore lint/suspicious/noArrayIndexKey: one bar per month; position is the identity
                   key={i}
-                  className={cn("flex-1", h > 75 ? "bg-primary" : "bg-stripe")}
+                  // A month without commits keeps a sliver, so all twelve months stay countable.
+                  className={cn(
+                    "min-h-0.5 flex-1",
+                    h > 75 ? "bg-primary" : "bg-stripe"
+                  )}
                   style={{ height: `${h}%` }}
                 />
               ))}

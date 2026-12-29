@@ -16,12 +16,13 @@ export function ExperiencePage() {
       <motion.div {...rise()}>
         <PageTitle>Experience</PageTitle>
       </motion.div>
-      <div className="flex flex-col">
+      {/* Rows fit a laptop screen; on shorter ones the list scrolls inside the fixed frame. */}
+      <div className="flex flex-col md:min-h-0 md:overflow-y-auto">
         {EXPERIENCE.map((r, i) => (
           <motion.div
             key={r.when}
             {...rise(0.08 * (i + 1))}
-            className="grid grid-cols-1 items-baseline gap-1.5 border-t py-[clamp(12px,2.6vh,30px)] transition-colors duration-300 last:border-b hover:bg-accent sm:grid-cols-[clamp(104px,11vw,128px)_minmax(0,1.2fr)_minmax(0,1fr)] sm:gap-row">
+            className="grid grid-cols-1 items-baseline gap-1.5 border-t py-[clamp(8px,1.4vh,24px)] transition-colors duration-300 last:border-b hover:bg-accent sm:grid-cols-[clamp(104px,11vw,128px)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-row">
             <span
               className={cn(
                 "font-mono text-eyebrow tracking-widest whitespace-nowrap",
@@ -30,10 +31,10 @@ export function ExperiencePage() {
               {r.when}
             </span>
             {/* Same display scale as the Archive's rows: a Role reads as an entry, not a caption. */}
-            <span className="text-[clamp(18px,3vh,32px)] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance">
+            <span className="text-[clamp(18px,2.6vh,30px)] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance">
               {r.title}
             </span>
-            <span className="max-w-[48ch] text-body-sm leading-normal text-pretty text-muted-foreground">
+            <span className="max-w-[60ch] text-body-sm leading-normal text-pretty text-muted-foreground">
               {r.text}
             </span>
           </motion.div>

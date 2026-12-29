@@ -112,28 +112,28 @@ interface SiteContent {
   about: { statement: string; columns: { title: string; text: string }[] };
   experience: { when: string; title: string; text: string }[];
   archive: {
-    range: string;
+    range?: string;
     entries: ArchiveRow[];
   };
   caseStudies: {
     slug: string;
     title: string;
-    year: string;
+    year?: string;
     kind: string;
     tagline: string;
     role: string;
-    client: string;
+    client?: string;
     scope: string;
-    url: string;
-    shots: string[];
+    url?: string;
+    shots: unknown[];
     points: string[];
     summary: string;
   }[];
   packages: {
     slug: string;
     name: string;
-    stars: string;
-    forks: string;
+    stars?: string;
+    forks?: string;
     license: string;
     since: string;
     url: string;
@@ -142,6 +142,9 @@ interface SiteContent {
     summary: string;
   }[];
 }
+
+/** A zero count is left out rather than shown. */
+const countOf = (n: unknown) => (Number(n) === 0 ? undefined : String(n));
 
 const slugOf = (file: string) =>
   file.replace(/\.md$/, "").replace(/^\d+[-_]/, "");
@@ -179,7 +182,7 @@ function loadContent(root: string): SiteContent {
   const archive = read<SiteContent["archive"]>("archive.md");
   const entries = archive.data.entries.map((e) => ({
     ...e,
-    year: String(e.year)
+    year: e.year === undefined ? undefined : String(e.year)
   }));
   const caseStudies = list("case-studies");
 
@@ -204,7 +207,6 @@ function loadContent(root: string): SiteContent {
         title: row.title,
         year: row.year,
         kind: row.kind,
-        url: String(d.url ?? "#"),
         summary: doc.text
       } as SiteContent["caseStudies"][number];
     }),
@@ -213,8 +215,8 @@ function loadContent(root: string): SiteContent {
       return {
         ...(d as object),
         slug,
-        stars: String(d.stars),
-        forks: String(d.forks),
+        stars: countOf(d.stars),
+        forks: countOf(d.forks),
         since: String(d.since),
         url: String(d.url ?? "#"),
         summary: doc.text
@@ -266,6 +268,19 @@ function urlsFor(c: SiteContent) {
   });
   return { base, abs, rel, caseStudy, pkg };
 }
+
+/** Joins the parts that exist: a Project's year and client are optional. */
+const joined = (parts: (string | undefined)[], separator = " · ") =>
+  parts.filter(Boolean).join(separator);
+
+/** "6 stars · 10 forks · MIT", without the counts that are left out. */
+const packageFacts = (r: SiteContent["packages"][number]) =>
+  joined([
+    r.stars && `${r.stars} stars`,
+    r.forks && `${r.forks} forks`,
+    r.license,
+    `since ${r.since}`
+  ]);
 
 const isWeb = (href: string) => /^https?:\/\//.test(href);
 
@@ -470,7 +485,7 @@ function staticBody(c: SiteContent) {
       (w) => `
       <article id="${w.slug}">
         <h3><a href="${esc(rel(caseStudy(w.slug)))}">${esc(w.title)}</a></h3>
-        <p><strong>${esc(w.tagline)}</strong> · ${esc(w.year)} · ${esc(w.role)} · ${esc(w.client)} · ${esc(w.scope)}</p>
+        <p><strong>${esc(w.tagline)}</strong> · ${esc(joined([w.year, w.role, w.client, w.scope]))}</p>
         <p>${esc(w.summary)}</p>
         <ul>${w.points.map((p) => li(esc(p))).join("")}</ul>
       </article>`
@@ -479,7 +494,7 @@ function staticBody(c: SiteContent) {
   const archive = c.archive.entries
     .map((a) =>
       li(
-        `${esc(a.year)} — ${a.case ? `<a href="${esc(rel(caseStudy(a.case)))}">${esc(a.title)}</a>` : esc(a.title)} · ${esc(a.kind)}`
+        `${a.year ? `${esc(a.year)} — ` : ""}${a.case ? `<a href="${esc(rel(caseStudy(a.case)))}">${esc(a.title)}</a>` : esc(a.title)} · ${esc(a.kind)}`
       )
     )
     .join("");
@@ -488,7 +503,7 @@ function staticBody(c: SiteContent) {
       (r) => `
       <article id="${r.slug}">
         <h3><a href="${esc(rel(pkg(r.slug)))}">${esc(r.name)}</a></h3>
-        <p>${esc(r.stars)} stars · ${esc(r.forks)} forks · ${esc(r.license)} · since ${esc(r.since)}</p>
+        <p>${esc(packageFacts(r))}</p>
         <p>${esc(r.summary)}</p>
         <ul>${r.points.map((p) => li(esc(p))).join("")}</ul>
         <p><code>${esc(r.install)}</code></p>
@@ -523,7 +538,7 @@ function staticBody(c: SiteContent) {
           .join("")}</ul>
 
         <section aria-labelledby="work"><h2 id="work">Work</h2>${work}</section>
-        <section aria-labelledby="all-works"><h2 id="all-works">All works (${esc(c.archive.range)})</h2><ul>${archive}</ul></section>
+        <section aria-labelledby="all-works"><h2 id="all-works">All works${c.archive.range ? ` (${esc(c.archive.range)})` : ""}</h2><ul>${archive}</ul></section>
 
         <section aria-labelledby="about">
           <h2 id="about">About</h2>
@@ -616,11 +631,11 @@ ${c.intro} Based in ${c.seo.location.city}. Contact: ${c.email}.
 
 ## Work
 
-${c.caseStudies.map((w) => `- [${w.title}](${abs(caseStudy(w.slug))}): ${w.tagline} (${w.year}). ${w.summary}`).join("\n")}
+${c.caseStudies.map((w) => `- [${w.title}](${abs(caseStudy(w.slug))}): ${w.tagline}${w.year ? ` (${w.year})` : ""}. ${w.summary}`).join("\n")}
 
 ## Open source
 
-${c.packages.map((r) => `- [${r.name}](${abs(pkg(r.slug))}): ${r.summary} ${r.license}, ${r.stars} stars.`).join("\n")}
+${c.packages.map((r) => `- [${r.name}](${abs(pkg(r.slug))}): ${r.summary} ${r.license}${r.stars ? `, ${r.stars} stars` : ""}.`).join("\n")}
 
 ## About
 
@@ -660,7 +675,7 @@ ${c.caseStudies
     (w) => `### ${w.title} — ${w.tagline}
 
 - URL: ${abs(caseStudy(w.slug))}
-- Year: ${w.year} · Role: ${w.role} · Client: ${w.client} · Scope: ${w.scope}
+- ${joined([w.year && `Year: ${w.year}`, `Role: ${w.role}`, w.client && `Client: ${w.client}`, `Scope: ${w.scope}`])}
 
 ${w.summary}
 
@@ -668,9 +683,9 @@ ${w.points.map((p) => `- ${p}`).join("\n")}`
   )
   .join("\n\n")}
 
-### All works (${c.archive.range})
+### All works${c.archive.range ? ` (${c.archive.range})` : ""}
 
-${c.archive.entries.map((a) => `- ${a.year} — ${a.title} (${a.kind})`).join("\n")}
+${c.archive.entries.map((a) => `- ${joined([a.year, a.title], " — ")} (${a.kind})`).join("\n")}
 
 ## About
 
@@ -689,7 +704,7 @@ ${c.packages
     (r) => `### ${r.name}
 
 - URL: ${abs(pkg(r.slug))}
-- ${r.stars} stars · ${r.forks} forks · ${r.license} · since ${r.since}
+- ${packageFacts(r)}
 - Install: \`${r.install}\`
 
 ${r.summary}

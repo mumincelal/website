@@ -33,7 +33,8 @@ export function ArchivePage() {
         <div className="flex flex-wrap items-baseline gap-x-4.5 gap-y-1.5">
           <IndexTitle>All works</IndexTitle>
           <span className="mono-label">
-            {ARCHIVE_RANGE} · {pad(ARCHIVE.length)} entries
+            {ARCHIVE_RANGE && `${ARCHIVE_RANGE} · `}
+            {pad(ARCHIVE.length)} entries
           </span>
         </div>
         <BackLink label="Work" />
@@ -48,7 +49,7 @@ export function ArchivePage() {
                 {pad(i + 1)}
               </span>
               <span className="font-mono text-label tracking-label text-primary-ink">
-                {a.year}
+                {a.year ?? "—"}
               </span>
               <span className="-mb-[0.2em] truncate pb-[0.2em] text-[clamp(15px,2.4vh,30px)] leading-[1.02] font-extrabold tracking-[-0.035em] text-foreground">
                 {a.title}
@@ -61,7 +62,7 @@ export function ArchivePage() {
               </span>
             </>
           );
-          const key = `${a.year}-${a.title}`;
+          const key = a.title;
           // Only a Project with a Case study leads anywhere; the others are plain rows.
           return caseStudy !== null ? (
             <MoveLink

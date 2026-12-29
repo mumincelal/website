@@ -98,7 +98,8 @@ export function OpenSourcePage() {
               </span>
               <span className="flex min-w-0 items-center justify-between gap-3 border-t pt-[clamp(6px,1vh,13px)] font-mono text-label tracking-label text-primary-ink uppercase">
                 <span className="truncate">
-                  {r.stars} stars · {r.license}
+                  {r.stars && `${r.stars} stars · `}
+                  {r.license}
                 </span>
                 <span className="text-faint">↗</span>
               </span>

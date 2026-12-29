@@ -41,7 +41,7 @@ The site has to show all four as one practice, not as four separate claims.
 - All copy lives in Markdown under `src/content/`; layout code holds no copy.
 - Stack and hosting are already decided: Vite, React, TypeScript, Tailwind CSS v4, shadcn/ui on Base UI, Motion, react-router. It's served as static files by nginx on a VPS (`docs/adr/0001-path-urls-prerendered-without-ssr.md`).
 - There's a dark and light theme toggle (`T`). The OS reduce-motion setting is honoured.
-- **Open:** the real content to replace every placeholder (see Evidence on Hand).
+- **Open:** real screenshots for Alter, and the Projects' years and live URLs (see Evidence on Hand).
 
 ## Brand Commitments
 
@@ -50,16 +50,15 @@ The site has to show all four as one practice, not as four separate claims.
 
 ## Evidence on Hand
 
-**None of the portfolio content is real yet.** Everything in `src/content/` beyond the identity above is placeholder text from the design prototype:
+**From the résumé (December 2026), and real:** the Roles and their metrics, the four Projects and their stacks, the About columns, and the Home facts and marquee.
 
-- the Roles (Brightline Labs, Cartogram, Meridian Group)
-- the Case studies (Ledger, Harbor, Cadence, Field Notes), their clients and every metric in them
-- the Archive rows
-- the Packages and their star, fork and licence figures
-- the About columns and statement
-- the Home facts (location, availability), the marquee and the résumé link
+**Not on the résumé, so left out rather than guessed:** the Projects' years and live URLs, and the client of Alter. (Syntonym, the client of both AI Projects, was confirmed separately.) Those fields are optional, and the pages skip them until they are known.
 
-Future work must not present any of it as fact, quote it as proof, or invent replacements. Screenshots are abstract sketches until real images exist (`README.md`, "Placeholders still to replace").
+**From GitHub (29 December 2026), and real:** the Packages and their star, fork, licence and activity figures. They are a snapshot, so they go stale.
+
+**The résumé itself** is served from `public/resume.pdf`.
+
+Future work must not invent facts to fill the gaps. Alter's screenshot is an abstract sketch until a real image exists (`README.md`, "Placeholders still to replace").
 
 ## Product Principles
 

@@ -56,7 +56,7 @@ export function PackageIndexPage() {
               {r.summaryText.split(/[.,]/)[0]}
             </span>
             <span className="font-mono text-label tracking-label whitespace-nowrap text-primary-ink uppercase">
-              {r.stars} stars
+              {r.stars && `${r.stars} stars`}
             </span>
             <span className="hidden text-right font-mono text-tag tracking-label whitespace-nowrap text-muted-foreground uppercase sm:block">
               {r.license}

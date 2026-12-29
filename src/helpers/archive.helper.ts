@@ -5,7 +5,8 @@
  */
 
 export interface ArchiveRow {
-  year: string;
+  /** Left out when the Project has no known date. */
+  year?: string;
   title: string;
   kind: string;
   /** Slug of the Project's case study, when it has one. */

@@ -82,24 +82,31 @@ export interface Role {
   text: string;
 }
 
+/** A Case study's screenshot; without a `src` the pages draw an abstract sketch. */
+export interface Shot {
+  label: string;
+  src?: string;
+}
+
 /** A Project's write-up. Title and year come from its Archive row. */
 export interface CaseStudy {
   slug: string;
   title: string;
-  year: string;
+  /** Year, client and live site are left out when unknown, and the pages skip them. */
+  year?: string;
   tagline: string;
   role: string;
-  client: string;
+  client?: string;
   scope: string;
-  url: string;
-  shots: string[];
+  url?: string;
+  shots: Shot[];
   points: string[];
   summaryHtml: string;
   summaryText: string;
 }
 
 export interface ArchiveEntry {
-  year: string;
+  year?: string;
   title: string;
   kind: string;
   /** Index into CASE_STUDIES when the Project has a case study. */
@@ -109,8 +116,9 @@ export interface ArchiveEntry {
 export interface Package {
   slug: string;
   name: string;
-  stars: string;
-  forks: string;
+  /** Left out at zero, and the pages skip them. */
+  stars?: string;
+  forks?: string;
   license: string;
   since: string;
   url: string;
@@ -132,10 +140,14 @@ export const ABOUT: About = { ...aboutDoc.data, statementHtml: aboutDoc.html };
 const experienceDoc = parseDoc<{ roles: Role[] }>(single(pages, "experience"));
 export const EXPERIENCE: Role[] = experienceDoc.data.roles;
 
-const archiveDoc = parseDoc<{ range: string; entries: ArchiveRow[] }>(
+const archiveDoc = parseDoc<{ range?: string; entries: ArchiveRow[] }>(
   single(pages, "archive")
 );
 export const ARCHIVE_RANGE = archiveDoc.data.range;
+
+/** YAML reads an unquoted year as a number. */
+const yearOf = ({ year }: ArchiveRow) =>
+  year === undefined ? undefined : String(year);
 
 const caseStudyDocs = collection(caseStudyFiles);
 // The build fails first on a mismatch (loadContent in vite.config.ts runs the same check).
@@ -145,16 +157,18 @@ const rowFor = linkCaseStudies(
 );
 
 export const CASE_STUDIES: CaseStudy[] = caseStudyDocs.map(({ slug, raw }) => {
-  const d =
-    parseDoc<
-      Omit<CaseStudy, "slug" | "title" | "year" | "summaryHtml" | "summaryText">
-    >(raw);
+  const d = parseDoc<
+    Omit<
+      CaseStudy,
+      "slug" | "title" | "year" | "shots" | "summaryHtml" | "summaryText"
+    > & { shots: (string | Shot)[] }
+  >(raw);
   const row = rowFor(slug);
   return {
     ...d.data,
     title: row.title,
-    year: String(row.year),
-    url: d.data.url ?? "#",
+    year: yearOf(row),
+    shots: d.data.shots.map((s) => (typeof s === "string" ? { label: s } : s)),
     slug,
     summaryHtml: d.html,
     summaryText: d.text
@@ -164,9 +178,12 @@ export const CASE_STUDIES: CaseStudy[] = caseStudyDocs.map(({ slug, raw }) => {
 export const ARCHIVE: ArchiveEntry[] = archiveDoc.data.entries.map(
   ({ case: c, ...e }) => {
     const i = c ? CASE_STUDIES.findIndex((s) => s.slug === c) : -1;
-    return { ...e, year: String(e.year), caseStudy: i >= 0 ? i : null };
+    return { ...e, year: yearOf(e), caseStudy: i >= 0 ? i : null };
   }
 );
+
+/** A zero count is left out rather than shown. */
+const countOf = (n: unknown) => (Number(n) === 0 ? undefined : String(n));
 
 export const PACKAGES: Package[] = collection(packageFiles).map(
   ({ slug, raw }) => {
@@ -174,8 +191,8 @@ export const PACKAGES: Package[] = collection(packageFiles).map(
       parseDoc<Omit<Package, "slug" | "summaryHtml" | "summaryText">>(raw);
     return {
       ...d.data,
-      stars: String(d.data.stars),
-      forks: String(d.data.forks),
+      stars: countOf(d.data.stars),
+      forks: countOf(d.data.forks),
       since: String(d.data.since),
       url: d.data.url ?? "#",
       slug,

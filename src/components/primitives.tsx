@@ -128,7 +128,8 @@ export function DetailBar({
   position
 }: {
   back: string;
-  href: string;
+  /** External link; left out when there is none. */
+  href?: string;
   linkLabel: string;
   shortLabel: string;
   position: string;
@@ -140,14 +141,16 @@ export function DetailBar({
       className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 sm:flex-nowrap">
       <BackLink label={back} />
       <div className="flex w-full items-center justify-between gap-3.5 font-mono text-eyebrow tracking-label whitespace-nowrap text-muted-foreground uppercase sm:w-auto">
-        <a
-          href={href}
-          target={href.startsWith("http") ? "_blank" : undefined}
-          rel="noreferrer"
-          className="tracking-label-wide text-primary-ink transition-colors duration-300 hover:text-foreground pointer-coarse:hit-area">
-          <span className="sm:hidden">{shortLabel}</span>
-          <span className="hidden sm:inline">{linkLabel}</span> ↗
-        </a>
+        {href && (
+          <a
+            href={href}
+            target={href.startsWith("http") ? "_blank" : undefined}
+            rel="noreferrer"
+            className="tracking-label-wide text-primary-ink transition-colors duration-300 hover:text-foreground pointer-coarse:hit-area">
+            <span className="sm:hidden">{shortLabel}</span>
+            <span className="hidden sm:inline">{linkLabel}</span> ↗
+          </a>
+        )}
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <span>{position}</span>
           <MoveLink intent={{ type: "step", by: -1 }} className={step}>
